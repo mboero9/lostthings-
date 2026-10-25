@@ -1,0 +1,13 @@
+.env
+.env.*
+!.env.example
+node_modules/
+.expo/
+dist/
+android/
+ios/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+.venv/
+*.pyc

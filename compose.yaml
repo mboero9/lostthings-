@@ -1,0 +1,37 @@
+name: lost-things
+services:
+  db:
+    image: postgis/postgis:16-3.4
+    environment:
+      POSTGRES_DB: lost
+      POSTGRES_USER: lost
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Ejecutá python scripts/setup_env.py}
+    ports: ["127.0.0.1:5432:5432"]
+    volumes: ["pgdata:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U lost -d lost"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+  mailpit:
+    image: axllent/mailpit:v1.29
+    ports: ["127.0.0.1:8025:8025"]
+  migrate:
+    build: ./backend
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql://lost:${POSTGRES_PASSWORD}@db:5432/lost
+    command: ["python", "-m", "app.manage", "migrate"]
+    depends_on:
+      db: { condition: service_healthy }
+  api:
+    build: ./backend
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql://lost:${POSTGRES_PASSWORD}@db:5432/lost
+    ports: ["127.0.0.1:8000:8000"]
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      mailpit: { condition: service_started }
+volumes:
+  pgdata:
