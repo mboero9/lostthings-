@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   ActivityIndicator,
+  Linking,
   Platform,
   Pressable,
   ScrollView,
@@ -37,6 +38,8 @@ const tabs: { id: Screen; label: string }[] = [
   { id: "benefits", label: "Beneficios" },
   { id: "account", label: "Cuenta" },
 ];
+const SITE = "https://lostthings.us";
+
 const webCss = `
 html, body, #root { background: ${colors.bg}; }
 body { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
@@ -70,14 +73,15 @@ function useWebChrome() {
 /** Enlaces que llegan desde el conector de IA: ?draft=<token> (borrador) y ?post=<id> (aviso). */
 function readLinks() {
   if (Platform.OS !== "web" || typeof window === "undefined")
-    return { draft: null, post: null };
+    return { draft: null, post: null, verify: null, reset: null };
   const params = new URLSearchParams(window.location.search);
   const draft = params.get("draft");
   const post = params.get("post");
-  if (draft || post) {
-    // Sacar el token de la barra de direcciones: no queda en capturas ni en el historial.
-    params.delete("draft");
-    params.delete("post");
+  const verify = params.get("verify");
+  const reset = params.get("reset");
+  if (draft || post || verify || reset) {
+    // Sacar los tokens de la barra de direcciones: no quedan en capturas ni en el historial.
+    for (const key of ["draft", "post", "verify", "reset"]) params.delete(key);
     const rest = params.toString();
     window.history.replaceState(
       null,
@@ -85,9 +89,13 @@ function readLinks() {
       window.location.pathname + (rest ? `?${rest}` : ""),
     );
   }
+  const token = (value: string | null) =>
+    value && /^[A-Za-z0-9_-]{20,200}$/.test(value) ? value : null;
   return {
-    draft: draft && /^[A-Za-z0-9_-]{20,64}$/.test(draft) ? draft : null,
+    draft: token(draft),
     post: post && /^[0-9a-f-]{36}$/i.test(post) ? post : null,
+    verify: token(verify),
+    reset: token(reset),
   };
 }
 const links = readLinks();
@@ -106,12 +114,14 @@ export default function App() {
   const [screen, setScreen] = useState<Screen>(() =>
     links.draft
       ? "publish"
-      : Platform.OS === "web" &&
-          typeof window !== "undefined" &&
-          new URLSearchParams(window.location.search).get("screen") ===
-            "account"
+      : links.verify || links.reset
         ? "account"
-        : "explore",
+        : Platform.OS === "web" &&
+            typeof window !== "undefined" &&
+            new URLSearchParams(window.location.search).get("screen") ===
+              "account"
+          ? "account"
+          : "explore",
   );
   const [user, setUser] = useState<User | null>(null);
   const [busy, setBusy] = useState(false);
@@ -151,6 +161,12 @@ export default function App() {
       await restoreToken();
       await refreshUser();
     });
+    if (links.verify)
+      void run(async () => {
+        await request("/auth/verify", "POST", { token: links.verify });
+        await refreshUser();
+        return "Tu correo quedó verificado. Ingresá con tu correo y contraseña para publicar y responder avisos.";
+      });
   }, []);
   const needsAccount =
     ["publish", "messages", "moderation"].includes(screen) && !user;
@@ -419,6 +435,7 @@ export default function App() {
                   )}
                   {screen === "account" && (
                     <Account
+                      resetToken={links.reset}
                       user={user}
                       run={run}
                       busy={busy}
@@ -436,16 +453,63 @@ export default function App() {
                 borderTopWidth: 1,
                 borderColor: colors.line,
                 marginTop: 28,
-                paddingTop: 20,
+                paddingTop: 22,
+                gap: 14,
               }}
             >
-              <Note>
-                Lost Things · Buscar, publicar y contactar siempre es gratis.
-              </Note>
-              <Note>
-                Base de prueba · No publiques información personal real hasta
-                configurar el servicio y su política de privacidad.
-              </Note>
+              <View
+                style={[s.row, { justifyContent: "space-between", gap: 16 }]}
+              >
+                <View style={[s.row, { gap: 10 }]}>
+                  <LogoMark size={26} />
+                  <Wordmark size={15} />
+                </View>
+                <View style={[s.row, { gap: 18 }]}>
+                  {[
+                    {
+                      label: "Términos y condiciones",
+                      url: `${SITE}/terms.html`,
+                    },
+                    { label: "Privacidad", url: `${SITE}/privacy.html` },
+                    {
+                      label: "Eliminar cuenta",
+                      url: `${SITE}/delete-account.html`,
+                    },
+                    {
+                      label: "contacto@lostthings.us",
+                      url: "mailto:contacto@lostthings.us",
+                    },
+                  ].map((item) => (
+                    <Text
+                      key={item.label}
+                      accessibilityRole="link"
+                      onPress={() => void Linking.openURL(item.url)}
+                      style={[
+                        f.medium,
+                        { color: colors.muted, fontSize: 13.5 },
+                      ]}
+                    >
+                      {item.label}
+                    </Text>
+                  ))}
+                </View>
+              </View>
+              <Text
+                style={[
+                  f.regular,
+                  { color: colors.faint, fontSize: 13, lineHeight: 20 },
+                ]}
+              >
+                Lost Things es una plataforma gratuita que pone en contacto a
+                quien pierde un objeto con quien lo encuentra. No custodia
+                objetos, no garantiza su recuperación ni responde por los
+                acuerdos, entregas o conductas entre usuarios. Coordiná siempre
+                en lugares públicos y nunca pagues por adelantado.
+              </Text>
+              <Text style={[f.regular, { color: colors.faint, fontSize: 13 }]}>
+                © {new Date().getFullYear()} Lost Things. Todos los derechos
+                reservados.
+              </Text>
             </View>
           </View>
         </ScrollView>

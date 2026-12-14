@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { View } from "react-native";
+import { Linking, View } from "react-native";
 import {
   Button,
   Card,
@@ -8,33 +8,57 @@ import {
   Field,
   Heading,
   Note,
+  PillButton,
   s,
 } from "./components/ui";
 import { request, setToken } from "./lib/api";
 import type { User } from "./lib/types";
 import type { Runner } from "./lib/useTypes";
-import { privacySummary } from "./lib/legal";
+import { SITE, privacySummary } from "./lib/legal";
 
 export default function Account({
   user,
   run,
   busy,
   refreshUser,
+  resetToken,
 }: {
   user: User | null;
   run: Runner;
   busy: boolean;
   refreshUser: () => Promise<void>;
+  resetToken?: string | null;
 }) {
-  const [mode, setMode] = useState<"login" | "register" | "reset">("login");
+  const [mode, setMode] = useState<"login" | "register" | "reset">(
+    resetToken ? "reset" : "login",
+  );
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [name, setName] = useState("");
-  const [token, setCode] = useState("");
+  const [token, setCode] = useState(resetToken ?? "");
   const [terms, setTerms] = useState(false);
   const [adult, setAdult] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState("");
   const [showPrivacy, setShowPrivacy] = useState(false);
+  const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.trim());
+  const missing =
+    mode === "register"
+      ? [
+          !emailOk && "un correo válido",
+          name.trim().length < 2 && "un alias de al menos 2 letras",
+          password.length < 12 && "una contraseña de 12 caracteres o más",
+          !terms && "aceptar los términos",
+          !adult && "confirmar que sos mayor de edad",
+        ].filter((x): x is string => Boolean(x))
+      : mode === "reset"
+        ? [
+            !token.trim() && "el código o el enlace del correo",
+            password.length < 12 &&
+              "una contraseña nueva de 12 caracteres o más",
+          ].filter((x): x is string => Boolean(x))
+        : [!emailOk && "tu correo", !password && "tu contraseña"].filter(
+            (x): x is string => Boolean(x),
+          );
   if (user)
     return (
       <View style={{ gap: 14 }}>
@@ -105,7 +129,7 @@ export default function Account({
             información bancaria ni pagues para recuperar documentos.
           </Note>
           <Button
-            title="Leer información de privacidad del piloto"
+            title="Leer el resumen de privacidad"
             subtle
             onPress={() => setShowPrivacy(!showPrivacy)}
           />
@@ -116,8 +140,7 @@ export default function Account({
           <Note>
             Se eliminan tus avisos, fotos, conversaciones y pruebas. Los cupones
             sin usar se cancelan. Se conservan sólo registros de transacciones
-            anonimizados; las copias de seguridad vencen según la política del
-            despliegue.
+            anonimizados, como explica la política de privacidad.
           </Note>
           <Field
             label="Contraseña para eliminar"
@@ -196,23 +219,23 @@ export default function Account({
       {mode === "register" && (
         <>
           <Check checked={terms} onToggle={() => setTerms(!terms)}>
-            Acepto las normas: sin datos sensibles, fraude, acoso ni cobros por
-            devolver documentos. Mis avisos se moderan y mi correo no será
-            público.
+            Acepto los Términos y condiciones y la Política de privacidad: sin
+            datos sensibles, fraude, acoso ni cobros por devolver objetos. Mis
+            avisos se moderan y mi correo no será público.
           </Check>
+          <View style={[s.row, { marginLeft: 34 }]}>
+            <PillButton
+              title="Ver términos"
+              onPress={() => void Linking.openURL(`${SITE}/terms.html`)}
+            />
+            <PillButton
+              title="Ver privacidad"
+              onPress={() => void Linking.openURL(`${SITE}/privacy.html`)}
+            />
+          </View>
           <Check checked={adult} onToggle={() => setAdult(!adult)}>
             Confirmo que tengo 18 años o más.
           </Check>
-          <Note>
-            Este piloto requiere términos y política de privacidad definitivos
-            antes de abrirse al público.
-          </Note>
-          <Button
-            title="Leer información de privacidad del piloto"
-            subtle
-            onPress={() => setShowPrivacy(!showPrivacy)}
-          />
-          {showPrivacy && <Note>{privacySummary}</Note>}
         </>
       )}
       {mode === "reset" && (
@@ -243,12 +266,7 @@ export default function Account({
               ? "Crear mi cuenta"
               : "Restablecer contraseña"
         }
-        disabled={
-          busy ||
-          !email ||
-          !password ||
-          (mode === "register" && (!terms || !adult))
-        }
+        disabled={busy || missing.length > 0}
         onPress={() =>
           void run(async () => {
             if (mode === "login") {
@@ -262,7 +280,7 @@ export default function Account({
               await refreshUser();
             } else if (mode === "register") {
               await request("/auth/register", "POST", {
-                email,
+                email: email.trim(),
                 password,
                 display_name: name,
                 terms_accepted: terms,
@@ -270,7 +288,7 @@ export default function Account({
               });
               setMode("login");
               setPassword("");
-              return "Revisá tu correo. Ingresá y pegá el código en Cuenta para verificarlo.";
+              return `Te enviamos un correo a ${email.trim()}. Tocá el enlace para verificar tu cuenta y después ingresá. Si no lo ves, revisá la carpeta de spam.`;
             } else {
               await request("/auth/reset", "POST", { token, password });
               setMode("login");
@@ -281,6 +299,9 @@ export default function Account({
           })
         }
       />
+      {missing.length > 0 && (email || password || name) && (
+        <Note>Para continuar falta: {missing.join(", ")}.</Note>
+      )}
     </View>
   );
 }

@@ -110,7 +110,7 @@ def review_reward(
             (record["finder_id"],),
         ).fetchone()["n"]
         if earned >= 300:
-            raise HTTPException(409, "Límite piloto: tres devoluciones premiadas por semana")
+            raise HTTPException(409, "Límite alcanzado: tres devoluciones premiadas por semana")
         repeated = conn.execute(
             """SELECT id FROM returns WHERE finder_id=%s AND owner_id=%s
           AND reward_status='approved' AND completed_at>now()-interval '30 days'""",

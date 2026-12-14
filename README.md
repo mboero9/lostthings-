@@ -1,6 +1,6 @@
 # Lost Things · Android + web
 
-Base funcional de MVP. **No incluye un APK firmado ni un servicio publicado.** Las pruebas de Google Maps en dispositivo y el lanzamiento requieren claves y cuentas del operador. Usar datos sintéticos hasta completar los requisitos de producción.
+Red comunitaria y gratuita de cosas perdidas y encontradas, publicada en https://lostthings.us (web) y https://api.lostthings.us (API y conector MCP). Contacto: contacto@lostthings.us.
 
 El [plan de producto y arquitectura](docs/Plan_tecnico_Lost_Things.md) explica alcance, privacidad, monetización y fases. [VALIDACION.md](docs/VALIDACION.md) registra las comprobaciones realizadas y sus límites.
 

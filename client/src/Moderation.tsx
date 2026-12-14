@@ -173,7 +173,7 @@ export default function Moderation({
           </Note>
           <Note>
             Revisá indicios de cuentas coordinadas, avisos duplicados y
-            confirmaciones ficticias. El piloto limita los premios por semana y
+            confirmaciones ficticias. El sistema limita los premios por semana y
             por pareja.
           </Note>
           <View style={s.row}>

@@ -426,7 +426,11 @@ def test_registration_verification_login_and_logout(client, monkeypatch):
     }
     assert client.post("/auth/register", json=payload).status_code == 202
     assert len(sent) == 1 and sent[0]["To"] == email
-    code = sent[0].get_content().split("\n\n")[1].strip()
+    import re
+
+    content = sent[0].get_content()
+    code = re.search(r"\?verify=([A-Za-z0-9_-]+)", content).group(1)
+    assert code in content.split("\n\n")[3]
     login = client.post("/auth/login", json={"email": email, "password": payload["password"]})
     assert login.status_code == 200
     headers = {"Authorization": "Bearer " + login.json()["access_token"]}
@@ -508,3 +512,20 @@ def test_mail_uses_resend_https_api_when_configured(client, monkeypatch):
     monkeypatch.setattr(mail.httpx, "post", failing_post)
     response = client.post("/auth/forgot", json={"email": email})
     assert response.status_code == 503
+
+
+def test_validation_errors_are_clear_spanish_messages(client):
+    payload = {
+        "email": "sin-arroba",
+        "password": "corta",
+        "display_name": "",
+        "terms_accepted": False,
+        "adult_confirmed": True,
+    }
+    response = client.post("/auth/register", json=payload)
+    assert response.status_code == 422
+    messages = [item["msg"] for item in response.json()["detail"]]
+    assert "Contraseña: tiene que tener al menos 12 caracteres." in messages
+    assert "Alias: tiene que tener al menos 2 caracteres." in messages
+    assert "Tenés que aceptar las normas para crear la cuenta." in messages
+    assert "Correo: revisá que esté bien escrito." in messages
