@@ -529,3 +529,9 @@ def test_validation_errors_are_clear_spanish_messages(client):
     assert "Alias: tiene que tener al menos 2 caracteres." in messages
     assert "Tenés que aceptar las normas para crear la cuenta." in messages
     assert "Correo: revisá que esté bien escrito." in messages
+    response = client.post(
+        "/auth/register",
+        json={**payload, "email": "ok@example.com", "display_name": "mab102680"},
+    )
+    messages = [item["msg"] for item in response.json()["detail"]]
+    assert any(m.startswith("Alias: no puede tener 6 o más números") for m in messages)

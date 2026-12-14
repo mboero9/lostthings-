@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Linking, View } from "react-native";
+import { Linking, Text, View } from "react-native";
 import {
   Button,
   Card,
@@ -9,6 +9,8 @@ import {
   Heading,
   Note,
   PillButton,
+  colors,
+  f,
   s,
 } from "./components/ui";
 import { request, setToken } from "./lib/api";
@@ -41,11 +43,18 @@ export default function Account({
   const [confirmDelete, setConfirmDelete] = useState("");
   const [showPrivacy, setShowPrivacy] = useState(false);
   const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.trim());
+  // Mismo filtro que la API: el alias es público y no puede parecer un documento,
+  // un teléfono, un correo ni un enlace.
+  const aliasBlocked =
+    /(?:\d[\s.\-]*){6,}|[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}|https?:\/\/|www\./i.test(
+      name,
+    );
   const missing =
     mode === "register"
       ? [
           !emailOk && "un correo válido",
           name.trim().length < 2 && "un alias de al menos 2 letras",
+          aliasBlocked && "un alias sin 6 números seguidos, correos ni enlaces",
           password.length < 12 && "una contraseña de 12 caracteres o más",
           !terms && "aceptar los términos",
           !adult && "confirmar que sos mayor de edad",
@@ -200,11 +209,29 @@ export default function Account({
         keyboardType="email-address"
       />
       {mode === "register" && (
-        <Field
-          label="Alias (evitá tu nombre completo)"
-          value={name}
-          onChangeText={setName}
-        />
+        <>
+          <Field
+            label="Alias (evitá tu nombre completo)"
+            value={name}
+            onChangeText={setName}
+          />
+          {aliasBlocked ? (
+            <Text
+              style={[
+                f.regular,
+                { color: colors.coral, fontSize: 13.5, lineHeight: 20 },
+              ]}
+            >
+              El alias lo ven otras personas, así que no puede tener 6 o más
+              números seguidos (parecen un documento o un teléfono), correos ni
+              enlaces. Probá con letras o con menos números.
+            </Text>
+          ) : (
+            <Text style={[f.regular, { color: colors.faint, fontSize: 13 }]}>
+              Lo ven otras personas. Sin nombre completo ni 6 números seguidos.
+            </Text>
+          )}
+        </>
       )}
       <Field
         label={

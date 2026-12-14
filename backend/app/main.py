@@ -87,6 +87,11 @@ def spanish_error(error: dict) -> str:
         message = str(error.get("msg", ""))
         if field == "email":
             return "Correo: revisá que esté bien escrito."
+        if field == "display_name":
+            return (
+                "Alias: no puede tener 6 o más números seguidos, un correo ni un enlace, "
+                "porque lo ven otras personas. Probá con letras o con menos números."
+            )
         return message.removeprefix("Value error, ")
     if kind.startswith("date"):
         return f"{name}: usá el formato AAAA-MM-DD."
