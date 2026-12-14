@@ -145,8 +145,31 @@ export function Field({
   );
 }
 
-export function Card({ children }: { children: ReactNode }) {
-  return <View style={s.card}>{children}</View>;
+export function Card({
+  children,
+  solid,
+}: {
+  children: ReactNode;
+  /** Fondo opaco, para ventanas que se superponen al contenido. */
+  solid?: boolean;
+}) {
+  return (
+    <View
+      style={[
+        s.card,
+        solid && {
+          backgroundColor: colors.bg2,
+          borderColor: colors.lineStrong,
+          shadowColor: "#000",
+          shadowOpacity: 0.6,
+          shadowRadius: 40,
+          shadowOffset: { width: 0, height: 20 },
+        },
+      ]}
+    >
+      {children}
+    </View>
+  );
 }
 
 export function Heading({

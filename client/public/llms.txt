@@ -1,0 +1,20 @@
+# Lost Things
+
+> Red comunitaria y gratuita de cosas perdidas y encontradas (billeteras, llaves, documentos, celulares, mascotas y más), con foco en Argentina. https://lostthings.us
+
+## Servidor MCP
+
+URL: https://api.lostthings.us/mcp (Streamable HTTP sin estado, respuestas JSON, sin autenticación).
+
+Herramientas:
+- search_lost_and_found: busca avisos activos cerca de un lugar escrito en texto (o de coordenadas), con filtros de tipo (perdido o encontrado) y categoría.
+- get_post: muestra un aviso puntual con su enlace.
+- create_post_draft: prepara un aviso y devuelve un enlace. La persona lo revisa, ingresa con su cuenta y lo publica; después pasa por moderación. La IA nunca publica por su cuenta.
+
+Privacidad: las ubicaciones son aproximadas (unos 400 m). Los avisos no incluyen nombres completos, documentos, teléfonos, correos ni domicilios. Los detalles que prueban que algo es de alguien se guardan en privado.
+
+## Páginas
+
+- [Privacidad](https://lostthings.us/privacy.html)
+- [Normas](https://lostthings.us/terms.html)
+- [Eliminar cuenta](https://lostthings.us/delete-account.html)

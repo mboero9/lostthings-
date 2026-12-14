@@ -24,13 +24,15 @@ const config: ExpoConfig = {
   },
   web: {
     bundler: "metro",
-    name: "Lost Things",
+    name: "Lost Things · Cosas perdidas y encontradas",
     shortName: "Lost Things",
+    lang: "es",
     output: "single",
     favicon: "./assets/favicon.png",
     themeColor: "#05070D",
     backgroundColor: "#05070D",
-    description: "Red comunitaria de objetos perdidos y encontrados.",
+    description:
+      "Cosas perdidas y encontradas: buscá lo que perdiste, publicá lo que encontraste y coordiná la devolución sin exponer tus datos. Red comunitaria y gratuita.",
   },
   plugins: [
     "expo-secure-store",

@@ -62,10 +62,35 @@ function useWebChrome() {
       document.head.appendChild(meta);
     }
     meta.setAttribute("content", colors.bg);
-    document.title = "Lost Things · Lo perdido puede volver";
+    document.title = "Lost Things · Cosas perdidas y encontradas";
     return () => style.remove();
   }, []);
 }
+
+/** Enlaces que llegan desde el conector de IA: ?draft=<token> (borrador) y ?post=<id> (aviso). */
+function readLinks() {
+  if (Platform.OS !== "web" || typeof window === "undefined")
+    return { draft: null, post: null };
+  const params = new URLSearchParams(window.location.search);
+  const draft = params.get("draft");
+  const post = params.get("post");
+  if (draft || post) {
+    // Sacar el token de la barra de direcciones: no queda en capturas ni en el historial.
+    params.delete("draft");
+    params.delete("post");
+    const rest = params.toString();
+    window.history.replaceState(
+      null,
+      "",
+      window.location.pathname + (rest ? `?${rest}` : ""),
+    );
+  }
+  return {
+    draft: draft && /^[A-Za-z0-9_-]{20,64}$/.test(draft) ? draft : null,
+    post: post && /^[0-9a-f-]{36}$/i.test(post) ? post : null,
+  };
+}
+const links = readLinks();
 
 export default function App() {
   useWebChrome();
@@ -77,12 +102,16 @@ export default function App() {
     Unbounded_500Medium,
     Unbounded_700Bold,
   });
+  const [draftToken, setDraftToken] = useState<string | null>(links.draft);
   const [screen, setScreen] = useState<Screen>(() =>
-    Platform.OS === "web" &&
-    typeof window !== "undefined" &&
-    new URLSearchParams(window.location.search).get("screen") === "account"
-      ? "account"
-      : "explore",
+    links.draft
+      ? "publish"
+      : Platform.OS === "web" &&
+          typeof window !== "undefined" &&
+          new URLSearchParams(window.location.search).get("screen") ===
+            "account"
+        ? "account"
+        : "explore",
   );
   const [user, setUser] = useState<User | null>(null);
   const [busy, setBusy] = useState(false);
@@ -128,6 +157,11 @@ export default function App() {
   const needsVerified =
     ["publish", "messages"].includes(screen) && !!user && !user.verified;
   const isMod = user?.role === "moderator" || user?.role === "admin";
+  // Si llegó un borrador y la persona acaba de ingresar, volver a Publicar.
+  useEffect(() => {
+    if (draftToken && user?.verified && screen === "account")
+      setScreen("publish");
+  }, [user?.id, user?.verified]);
   if (!fontsLoaded && !fontError)
     return (
       <View
@@ -325,9 +359,15 @@ export default function App() {
             >
               {needsAccount ? (
                 <Card>
-                  <Heading small>Ingresá para continuar</Heading>
+                  <Heading small>
+                    {draftToken && screen === "publish"
+                      ? "Tu aviso está listo para revisar"
+                      : "Ingresá para continuar"}
+                  </Heading>
                   <Note>
-                    Para proteger los contactos necesitamos una cuenta.
+                    {draftToken && screen === "publish"
+                      ? "Tu asistente de IA preparó un borrador. Ingresá o creá tu cuenta y te lo mostramos para que lo revises y lo publiques."
+                      : "Para proteger los contactos necesitamos una cuenta."}
                   </Note>
                   <Button
                     title="Ir a mi cuenta"
@@ -350,9 +390,17 @@ export default function App() {
                       run={run}
                       busy={busy}
                       onLogin={() => setScreen("account")}
+                      initialPostId={links.post}
                     />
                   )}
-                  {screen === "publish" && <Publish run={run} busy={busy} />}
+                  {screen === "publish" && (
+                    <Publish
+                      run={run}
+                      busy={busy}
+                      draftToken={draftToken}
+                      onDraftUsed={() => setDraftToken(null)}
+                    />
+                  )}
                   {screen === "messages" && user && (
                     <Inbox
                       user={user}

@@ -2,9 +2,9 @@
 
 import argparse
 import getpass
-from pathlib import Path
 
-from .db import transaction
+from .db import pool, transaction
+from .schema import migrate
 from .security import passwords
 
 
@@ -23,15 +23,11 @@ def main():
         if args.command == "migrate":
             # Advisory lock prevents simultaneous migrations by multiple containers.
             conn.execute("SELECT pg_advisory_xact_lock(84129011)")
-            exists = conn.execute(
-                "SELECT to_regclass('public.schema_migrations') AS name"
-            ).fetchone()["name"]
-            if exists:
-                print("Esquema ya instalado")
-                return
-            script = (Path(__file__).parent.parent / "migrations/001_initial.sql").read_text()
-            conn.execute(script, prepare=False)
-            print("Migración 001 aplicada")
+            applied = migrate(conn)
+            if applied:
+                print("Migraciones aplicadas: " + ", ".join(f"{v:03d}" for v in applied))
+            else:
+                print("Esquema al día")
         elif args.command == "create-admin":
             password = getpass.getpass("Contraseña de administrador (mínimo 16 caracteres): ")
             if len(password) < 16:
@@ -60,6 +56,7 @@ def main():
             conn.execute("DELETE FROM auth_sessions WHERE expires_at<now()")
             conn.execute("DELETE FROM email_tokens WHERE expires_at<now()")
             conn.execute("DELETE FROM rate_buckets WHERE expires_at<now()")
+            conn.execute("DELETE FROM post_drafts WHERE expires_at<now()")
             conn.execute("""UPDATE posts SET status='expired',exact_location_cipher=NULL
               WHERE expires_at<now() AND status IN ('pending','active','hidden','matched')""")
             conn.execute("""UPDATE posts SET exact_location_cipher=NULL WHERE id IN
@@ -81,4 +78,7 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    finally:
+        pool().close()

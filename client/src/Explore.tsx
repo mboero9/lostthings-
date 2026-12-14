@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import {
   Image,
   Modal,
+  Platform,
   Pressable,
   ScrollView,
   Text,
@@ -40,11 +41,13 @@ export default function Explore({
   run,
   busy,
   onLogin,
+  initialPostId,
 }: {
   user: User | null;
   run: Runner;
   busy: boolean;
   onLogin: () => void;
+  initialPostId?: string | null;
 }) {
   const [center, setCenter] = useState<Point>(BA);
   const [latitude, setLatitude] = useState(String(BA.latitude));
@@ -80,6 +83,13 @@ export default function Explore({
     setSearched(true);
   }
   useEffect(() => {
+    if (!initialPostId) return;
+    void run(async () => {
+      const post = await request<Post>(`/posts/${initialPostId}`);
+      choose(post);
+    });
+  }, [initialPostId]);
+  useEffect(() => {
     void run(() => search());
   }, [center.latitude, center.longitude, radius, category, kind]);
   function pick(point: Point) {
@@ -105,7 +115,7 @@ export default function Explore({
         }}
       >
         <View style={{ flex: wide ? 1 : undefined, gap: 16, maxWidth: 560 }}>
-          <Eyebrow>RED COMUNITARIA DE OBJETOS PERDIDOS</Eyebrow>
+          <Eyebrow>COSAS PERDIDAS Y ENCONTRADAS</Eyebrow>
           <Text3D size={wide ? 56 : width < 400 ? 34 : 40} depth={wide ? 9 : 6}>
             Lo que perdiste puede volver.
           </Text3D>
@@ -302,6 +312,7 @@ export default function Explore({
           />
         ))}
       </View>
+      <AiConnector wide={wide} />
       {next !== null && (
         <Button
           title="Cargar más"
@@ -319,7 +330,7 @@ export default function Explore({
           <View
             style={{
               flex: 1,
-              backgroundColor: "rgba(3,5,10,0.78)",
+              backgroundColor: "rgba(3,5,10,0.86)",
               padding: 20,
             }}
           >
@@ -332,7 +343,7 @@ export default function Explore({
                 alignSelf: "center",
               }}
             >
-              <Card>
+              <Card solid>
                 <Heading small>{selected.title}</Heading>
                 <Note>{selected.description}</Note>
                 <Note>
@@ -574,5 +585,130 @@ function PostCard({
         </View>
       </View>
     </Pressable>
+  );
+}
+
+const MCP_URL = "https://api.lostthings.us/mcp";
+
+/** Presenta el conector MCP: la misma búsqueda, desde el asistente de IA de cada persona. */
+function AiConnector({ wide }: { wide: boolean }) {
+  const [copied, setCopied] = useState(false);
+  const examples = [
+    "Perdí la billetera en el colectivo 60, ¿alguien la encontró?",
+    "Encontré unas llaves en la estación Callao, publicalo en Lost Things.",
+    "Se me cayó una tarjeta en Plaza Moreno, La Plata. ¿Hay algún aviso?",
+  ];
+  return (
+    <View
+      style={{
+        marginTop: 18,
+        borderRadius: 26,
+        borderWidth: 1,
+        borderColor: "rgba(139,123,255,0.35)",
+        backgroundColor: "rgba(139,123,255,0.06)",
+        padding: wide ? 28 : 20,
+        flexDirection: wide ? "row" : "column",
+        gap: wide ? 32 : 18,
+      }}
+    >
+      <View style={{ flex: wide ? 1 : undefined, gap: 12 }}>
+        <Eyebrow tone={colors.violet}>CONECTOR PARA IA</Eyebrow>
+        <Text
+          accessibilityRole="header"
+          style={[
+            f.display,
+            {
+              color: colors.ink,
+              fontSize: wide ? 26 : 22,
+              lineHeight: wide ? 33 : 29,
+            },
+          ]}
+        >
+          Buscá y publicá cosas perdidas desde tu asistente de IA.
+        </Text>
+        <Note>
+          Agregá Lost Things como conector en Claude u otro asistente compatible
+          con MCP. Le contás qué perdiste o encontraste, busca avisos cerca y te
+          prepara el aviso. Vos lo revisás y lo publicás acá.
+        </Note>
+        <View
+          style={[
+            s.row,
+            {
+              alignSelf: "flex-start",
+              gap: 10,
+              paddingVertical: 8,
+              paddingLeft: 14,
+              paddingRight: 8,
+              borderRadius: 14,
+              borderWidth: 1,
+              borderColor: colors.line,
+              backgroundColor: "rgba(5,7,13,0.6)",
+            },
+          ]}
+        >
+          <Text
+            selectable
+            style={{
+              fontFamily:
+                Platform.OS === "web"
+                  ? "ui-monospace, Menlo, monospace"
+                  : "monospace",
+              color: colors.signal,
+              fontSize: 14,
+            }}
+          >
+            {MCP_URL}
+          </Text>
+          {Platform.OS === "web" && (
+            <PillButton
+              title={copied ? "Copiado" : "Copiar"}
+              onPress={() => {
+                void navigator.clipboard?.writeText(MCP_URL).then(() => {
+                  setCopied(true);
+                  setTimeout(() => setCopied(false), 2000);
+                });
+              }}
+            />
+          )}
+        </View>
+        <Text style={[f.regular, { color: colors.faint, fontSize: 13 }]}>
+          Sin costo y sin contraseña: la IA nunca publica por su cuenta.
+        </Text>
+      </View>
+      <View
+        style={{
+          flex: wide ? 1 : undefined,
+          gap: 10,
+          justifyContent: "center",
+        }}
+      >
+        {examples.map((text) => (
+          <View
+            key={text}
+            style={{
+              alignSelf: "flex-start",
+              maxWidth: "100%",
+              borderRadius: 18,
+              borderTopLeftRadius: 6,
+              paddingVertical: 12,
+              paddingHorizontal: 16,
+              borderWidth: 1,
+              borderColor: colors.line,
+              backgroundColor: colors.surface,
+            }}
+          >
+            <Text
+              style={[
+                f.regular,
+                { color: colors.ink, fontSize: 14.5, lineHeight: 21 },
+              ]}
+            >
+              “{text}”
+            </Text>
+          </View>
+        ))}
+      </View>
+    </View>
   );
 }

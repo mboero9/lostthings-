@@ -1,6 +1,5 @@
 import os
 import secrets
-from pathlib import Path
 
 import pytest
 from cryptography.fernet import Fernet
@@ -29,9 +28,9 @@ def client():
         existing = conn.execute("SELECT to_regclass('public.users')").fetchone()[0]
         if existing:
             raise RuntimeError("La base de pruebas debe estar vacía. No se eliminó ningún dato.")
-        conn.execute(
-            (Path(__file__).parents[1] / "migrations/001_initial.sql").read_text(), prepare=False
-        )
+        from app.schema import migrate
+
+        migrate(conn)
     with TestClient(app) as http:
         yield http
 

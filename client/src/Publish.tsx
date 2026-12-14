@@ -6,6 +6,7 @@ import {
   Button,
   Card,
   Chip,
+  Eyebrow,
   Field,
   Heading,
   Note,
@@ -24,7 +25,29 @@ import {
 } from "./lib/types";
 import type { Runner } from "./lib/useTypes";
 
-export default function Publish({ run, busy }: { run: Runner; busy: boolean }) {
+type Draft = {
+  kind: "lost" | "found";
+  category: Category;
+  title: string;
+  description: string;
+  occurred_on: string;
+  place: string;
+  latitude: number | null;
+  longitude: number | null;
+};
+
+export default function Publish({
+  run,
+  busy,
+  draftToken,
+  onDraftUsed,
+}: {
+  run: Runner;
+  busy: boolean;
+  draftToken?: string | null;
+  onDraftUsed?: () => void;
+}) {
+  const [draftPlace, setDraftPlace] = useState<string | null>(null);
   const [kind, setKind] = useState<"lost" | "found">("found");
   const [category, setCategory] = useState<Category>("keys");
   const [title, setTitle] = useState("");
@@ -41,6 +64,21 @@ export default function Publish({ run, busy }: { run: Runner; busy: boolean }) {
   useEffect(() => {
     void run(load);
   }, []);
+  useEffect(() => {
+    if (!draftToken) return;
+    void run(async () => {
+      const draft = await request<Draft>(`/drafts/${draftToken}`);
+      setKind(draft.kind);
+      setCategory(draft.category);
+      setTitle(draft.title);
+      setDescription(draft.description);
+      setDate(draft.occurred_on);
+      setDraftPlace(draft.place);
+      if (draft.latitude !== null && draft.longitude !== null)
+        pick({ latitude: draft.latitude, longitude: draft.longitude });
+      onDraftUsed?.();
+    });
+  }, [draftToken]);
   function pick(value: Point) {
     setPoint(value);
     setLat(String(value.latitude));
@@ -49,6 +87,26 @@ export default function Publish({ run, busy }: { run: Runner; busy: boolean }) {
   return (
     <View style={{ gap: 12 }}>
       <Heading>Cada aviso puede ayudar.</Heading>
+      {draftPlace && (
+        <View
+          style={{
+            borderRadius: 18,
+            borderWidth: 1,
+            borderColor: "rgba(139,123,255,0.45)",
+            backgroundColor: "rgba(139,123,255,0.08)",
+            padding: 16,
+            gap: 6,
+          }}
+        >
+          <Eyebrow tone={colors.violet}>BORRADOR PREPARADO CON IA</Eyebrow>
+          <Note>
+            Revisá el texto antes de enviarlo. Lugar indicado: {draftPlace}.
+            Ajustá el punto en el mapa: el punto exacto queda privado. Guardá
+            para vos un detalle que no esté en el aviso, para verificar a quien
+            responda.
+          </Note>
+        </View>
+      )}
       <Note>
         Escribí lo necesario para reconocer el objeto. Reservá al menos un
         detalle para verificar a quien lo reclame.

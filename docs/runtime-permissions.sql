@@ -1,4 +1,5 @@
--- Apply with the migration/DB-owner account, AFTER 001_initial.sql.
+-- Apply with the migration/DB-owner account, AFTER every migration (001, 002, ...).
+-- Re-run it after each new migration so the API role can use the new tables.
 -- Assign a separate LOGIN/password via your hosting control plane / secret manager.
 -- This template intentionally contains no credential.
 DO $$ BEGIN

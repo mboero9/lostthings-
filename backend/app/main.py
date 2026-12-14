@@ -5,15 +5,18 @@ from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
-from . import auth, claims, moderation, posts, rewards
+from . import auth, claims, drafts, moderation, posts, rewards
 from .config import settings
 from .db import pool
+from .mcp_server import http_app as mcp_http_app
+from .mcp_server import server as mcp_server
 
 
 @asynccontextmanager
 async def lifespan(app):
     pool().wait(timeout=15)
-    yield
+    async with mcp_server.session_manager.run():
+        yield
     pool().close()
 
 
@@ -53,5 +56,26 @@ def health():
     return {"status": "ok"}
 
 
-for router in (auth.router, posts.router, claims.router, rewards.router, moderation.router):
+for router in (
+    auth.router,
+    posts.router,
+    drafts.router,
+    claims.router,
+    rewards.router,
+    moderation.router,
+):
     app.include_router(router)
+
+
+# Servidor MCP público en /mcp (ver app/mcp_server.py). Es sin estado: sólo POST.
+# GET abriría un canal de eventos que nunca se cierra y DELETE no tiene sesión que borrar.
+@app.api_route("/mcp", methods=["GET", "DELETE"], include_in_schema=False)
+def mcp_post_only():
+    return JSONResponse(
+        status_code=405,
+        content={"detail": "El servidor MCP de Lost Things acepta sólo POST."},
+        headers={"Allow": "POST"},
+    )
+
+
+app.router.routes.extend(mcp_http_app.routes)

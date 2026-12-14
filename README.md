@@ -94,6 +94,24 @@ Configurá las variables para el entorno de build en tu proyecto EAS. No agregue
 
 `npm run build:android-js` sólo valida la exportación del código JavaScript/Hermes de Android; **no genera ni prueba un APK**.
 
+## Conector para IA (MCP)
+
+La API publica un servidor MCP en `https://api.lostthings.us/mcp` (Streamable HTTP sin estado, respuestas JSON, sin autenticación). Sirve para agregar Lost Things como conector en Claude u otro asistente compatible.
+
+| Herramienta | Qué hace |
+|---|---|
+| `search_lost_and_found` | Busca avisos activos cerca de un lugar escrito en texto (o de coordenadas), con filtros de tipo y categoría. Devuelve el enlace `?post=` de cada aviso. |
+| `get_post` | Muestra un aviso activo y cómo reclamarlo. |
+| `create_post_draft` | Prepara un aviso y devuelve un enlace `?draft=` que vence a las 24 horas. La persona lo abre, ingresa, revisa y publica; después pasa por moderación. |
+
+- La IA nunca publica por su cuenta y no recibe correos, ubicaciones exactas, pruebas privadas ni chats.
+- Los borradores guardan sólo texto público validado (sin documentos, teléfonos, correos ni enlaces). El token se guarda como hash; `cleanup` borra los vencidos.
+- Los lugares en texto se ubican con OpenStreetMap (Nominatim): un pedido por segundo como máximo, con caché y atribución.
+- `GET` y `DELETE` en `/mcp` responden 405. Los límites por IP son de 120 búsquedas por minuto y 60 borradores por hora.
+- `client/public/llms.txt` anuncia el servidor.
+
+Para agregarlo en Claude: Configuración → Conectores → Agregar conector personalizado, con nombre `Lost Things` y la URL de arriba.
+
 ## Empresas y cupones
 
 Desde `/docs`, con el token de una cuenta administradora:

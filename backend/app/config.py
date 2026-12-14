@@ -19,6 +19,9 @@ class Settings(BaseSettings):
     smtp_starttls: bool = False
     mail_from: str = "Lost Things <no-reply@lost.local>"
     rate_limits_enabled: bool = True
+    public_site_url: str = "https://lostthings.us"
+    public_api_url: str = "https://api.lostthings.us"
+    geocoder_url: str = "https://nominatim.openstreetmap.org/search"
 
     @model_validator(mode="after")
     def valid_secrets(self):
