@@ -11,7 +11,12 @@ import {
 } from "react-native";
 import * as Location from "expo-location";
 import Map from "./components/Map";
-import { CategoryIcon, SignalOrb, Text3D, UiIcon } from "./components/Brand";
+import {
+  CategoryIcon,
+  LiftedText,
+  SolidarityScene,
+  UiIcon,
+} from "./components/Brand";
 import {
   Button,
   Card,
@@ -24,6 +29,7 @@ import {
   s,
   colors,
   f,
+  lift,
 } from "./components/ui";
 import { API, request } from "./lib/api";
 import {
@@ -116,9 +122,9 @@ export default function Explore({
       >
         <View style={{ flex: wide ? 1 : undefined, gap: 16, maxWidth: 560 }}>
           <Eyebrow>COSAS PERDIDAS Y ENCONTRADAS</Eyebrow>
-          <Text3D size={wide ? 56 : width < 400 ? 34 : 40} depth={wide ? 9 : 6}>
+          <LiftedText size={wide ? 58 : width < 400 ? 36 : 42}>
             Lo que perdiste puede volver.
-          </Text3D>
+          </LiftedText>
           <Note>
             Conectamos a quien pierde algo con quien lo encuentra. Sin exponer a
             nadie: los datos que prueban que es tuyo quedan en privado. Buscar y
@@ -126,14 +132,15 @@ export default function Explore({
           </Note>
         </View>
         <View style={{ alignSelf: "center" }}>
-          <SignalOrb size={wide ? 380 : Math.min(width - 60, 250)} />
+          <SolidarityScene size={wide ? 400 : Math.min(width - 50, 280)} />
         </View>
       </View>
       <View
         style={{
           borderWidth: 1,
           borderColor: colors.line,
-          backgroundColor: "rgba(10,15,30,0.72)",
+          backgroundColor: colors.surface,
+          ...lift(2),
           borderRadius: 26,
           padding: wide ? 18 : 14,
           gap: 14,
@@ -330,7 +337,7 @@ export default function Explore({
           <View
             style={{
               flex: 1,
-              backgroundColor: "rgba(3,5,10,0.86)",
+              backgroundColor: colors.overlay,
               padding: 20,
             }}
           >
@@ -604,15 +611,15 @@ function AiConnector({ wide }: { wide: boolean }) {
         marginTop: 18,
         borderRadius: 26,
         borderWidth: 1,
-        borderColor: "rgba(139,123,255,0.35)",
-        backgroundColor: "rgba(139,123,255,0.06)",
+        borderColor: colors.sunLine,
+        backgroundColor: colors.sunSoft,
         padding: wide ? 28 : 20,
         flexDirection: wide ? "row" : "column",
         gap: wide ? 32 : 18,
       }}
     >
       <View style={{ flex: wide ? 1 : undefined, gap: 12 }}>
-        <Eyebrow tone={colors.violet}>CONECTOR PARA IA</Eyebrow>
+        <Eyebrow tone={colors.sunInk}>CONECTOR PARA IA</Eyebrow>
         <Text
           accessibilityRole="header"
           style={[
@@ -643,7 +650,7 @@ function AiConnector({ wide }: { wide: boolean }) {
               borderRadius: 14,
               borderWidth: 1,
               borderColor: colors.line,
-              backgroundColor: "rgba(5,7,13,0.6)",
+              backgroundColor: colors.surface,
             },
           ]}
         >

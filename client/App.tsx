@@ -15,8 +15,8 @@ import { Inter_400Regular } from "@expo-google-fonts/inter/400Regular";
 import { Inter_500Medium } from "@expo-google-fonts/inter/500Medium";
 import { Inter_600SemiBold } from "@expo-google-fonts/inter/600SemiBold";
 import { Inter_700Bold } from "@expo-google-fonts/inter/700Bold";
-import { Unbounded_500Medium } from "@expo-google-fonts/unbounded/500Medium";
-import { Unbounded_700Bold } from "@expo-google-fonts/unbounded/700Bold";
+import { Nunito_700Bold } from "@expo-google-fonts/nunito/700Bold";
+import { Nunito_800ExtraBold } from "@expo-google-fonts/nunito/800ExtraBold";
 import { Backdrop, LogoMark, Wordmark } from "./src/components/Brand";
 import Explore from "./src/Explore";
 import Publish from "./src/Publish";
@@ -24,7 +24,16 @@ import Inbox from "./src/Inbox";
 import Benefits from "./src/Benefits";
 import Account from "./src/Account";
 import Moderation from "./src/Moderation";
-import { Button, Card, Heading, Note, colors, f, s } from "./src/components/ui";
+import {
+  Button,
+  Card,
+  Heading,
+  Note,
+  colors,
+  f,
+  lift,
+  s,
+} from "./src/components/ui";
 import { request, restoreToken, setUnauthorizedHandler } from "./src/lib/api";
 import type { User } from "./src/lib/types";
 import type { Runner } from "./src/lib/useTypes";
@@ -43,12 +52,12 @@ const SITE = "https://lostthings.us";
 const webCss = `
 html, body, #root { background: ${colors.bg}; }
 body { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
-::selection { background: rgba(91,245,200,0.28); color: #fff; }
+::selection { background: rgba(11,122,110,0.18); color: ${colors.ink}; }
 :focus-visible { outline: 2px solid ${colors.signal}; outline-offset: 3px; }
 input, textarea { caret-color: ${colors.signal}; }
-input:-webkit-autofill { -webkit-box-shadow: 0 0 0 40px #0c1222 inset; -webkit-text-fill-color: ${colors.ink}; }
+input:-webkit-autofill { -webkit-box-shadow: 0 0 0 40px #ffffff inset; -webkit-text-fill-color: ${colors.ink}; }
 ::-webkit-scrollbar { width: 10px; height: 10px; }
-::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.12); border-radius: 10px; }
+::-webkit-scrollbar-thumb { background: rgba(43,29,20,0.18); border-radius: 10px; }
 ::-webkit-scrollbar-track { background: transparent; }
 `;
 
@@ -107,8 +116,8 @@ export default function App() {
     Inter_500Medium,
     Inter_600SemiBold,
     Inter_700Bold,
-    Unbounded_500Medium,
-    Unbounded_700Bold,
+    Nunito_700Bold,
+    Nunito_800ExtraBold,
   });
   const [draftToken, setDraftToken] = useState<string | null>(links.draft);
   const [screen, setScreen] = useState<Screen>(() =>
@@ -197,7 +206,7 @@ export default function App() {
   return (
     <SafeAreaProvider>
       <SafeAreaView style={{ flex: 1, backgroundColor: colors.bg }}>
-        <StatusBar style="light" />
+        <StatusBar style="dark" />
         <ScrollView
           contentContainerStyle={{
             paddingHorizontal: 20,
@@ -238,8 +247,8 @@ export default function App() {
                       paddingHorizontal: 13,
                       borderRadius: 999,
                       borderWidth: 1,
-                      borderColor: "rgba(91,245,200,0.35)",
-                      backgroundColor: "rgba(91,245,200,0.07)",
+                      borderColor: colors.signalLine,
+                      backgroundColor: colors.signalSoft,
                     },
                   ]}
                 >
@@ -274,7 +283,8 @@ export default function App() {
                     borderRadius: 999,
                     borderWidth: 1,
                     borderColor: colors.line,
-                    backgroundColor: "rgba(10,15,30,0.7)",
+                    backgroundColor: colors.surface,
+                    ...lift(1),
                   },
                 ]}
               >
@@ -299,7 +309,7 @@ export default function App() {
                         paddingHorizontal: 16,
                         borderRadius: 999,
                         backgroundColor: active
-                          ? colors.ink
+                          ? colors.signal
                           : pressed
                             ? colors.surface2
                             : "transparent",
@@ -310,7 +320,7 @@ export default function App() {
                           active ? f.semibold : f.medium,
                           {
                             fontSize: 14,
-                            color: active ? colors.bg : colors.muted,
+                            color: active ? colors.onSignal : colors.muted,
                           },
                         ]}
                       >
@@ -335,11 +345,11 @@ export default function App() {
                   borderRadius: 16,
                   borderWidth: 1,
                   borderColor: notice.error
-                    ? "rgba(255,122,92,0.45)"
-                    : "rgba(91,245,200,0.4)",
+                    ? colors.coralLine
+                    : colors.signalLine,
                   backgroundColor: notice.error
-                    ? "rgba(255,122,92,0.08)"
-                    : "rgba(91,245,200,0.07)",
+                    ? colors.coralSoft
+                    : colors.signalSoft,
                 }}
               >
                 <Text
@@ -506,10 +516,26 @@ export default function App() {
                 acuerdos, entregas o conductas entre usuarios. Coordiná siempre
                 en lugares públicos y nunca pagues por adelantado.
               </Text>
-              <Text style={[f.regular, { color: colors.faint, fontSize: 13 }]}>
-                © {new Date().getFullYear()} Lost Things. Todos los derechos
-                reservados.
-              </Text>
+              <View
+                style={[s.row, { justifyContent: "space-between", gap: 8 }]}
+              >
+                <Text
+                  style={[f.regular, { color: colors.faint, fontSize: 13 }]}
+                >
+                  © {new Date().getFullYear()} Lost Things. Todos los derechos
+                  reservados.
+                </Text>
+                <Text
+                  accessibilityRole="link"
+                  onPress={() => void Linking.openURL("https://mbdevs.xyz")}
+                  style={[f.regular, { color: colors.faint, fontSize: 13 }]}
+                >
+                  Hecho con <Text style={{ color: colors.coral }}>♥</Text> por{" "}
+                  <Text style={[f.semibold, { color: colors.signal }]}>
+                    mbdevs.xyz
+                  </Text>
+                </Text>
+              </View>
             </View>
           </View>
         </ScrollView>

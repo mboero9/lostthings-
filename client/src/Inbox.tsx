@@ -151,11 +151,11 @@ export default function Inbox({
                 borderWidth: 1,
                 borderColor:
                   message.sender_id === user.id
-                    ? "rgba(91,245,200,0.3)"
+                    ? colors.signalLine
                     : colors.line,
                 backgroundColor:
                   message.sender_id === user.id
-                    ? "rgba(91,245,200,0.07)"
+                    ? colors.signalSoft
                     : colors.surface,
                 alignSelf:
                   message.sender_id === user.id ? "flex-end" : "flex-start",

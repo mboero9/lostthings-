@@ -38,16 +38,16 @@ def send_code(conn, user_id, address, purpose):
         "Vence en 30 minutos. Si no lo solicitaste, ignorá este correo y no compartas el código.\n\n"
         "Lost Things · Cosas perdidas y encontradas · https://lostthings.us"
     )
-    body = f"""<div style="background:#05070d;padding:32px 16px;font-family:Inter,Arial,sans-serif">
-<div style="max-width:520px;margin:0 auto;background:#0a0f1e;border:1px solid #232a40;border-radius:20px;padding:32px;color:#c9d1ea">
-<p style="margin:0 0 24px;font-size:20px;font-weight:700;color:#eef2ff">lost <span style="color:#98a2c0">things</span></p>
+    body = f"""<div style="background:#fff8f0;padding:32px 16px;font-family:Inter,Arial,sans-serif">
+<div style="max-width:520px;margin:0 auto;background:#ffffff;border:1px solid #efe1d2;border-radius:20px;padding:32px;color:#4a3b31;box-shadow:0 8px 18px rgba(122,75,42,.08)">
+<p style="margin:0 0 24px;font-size:22px;font-weight:800;color:#2b1d14">lost <span style="color:#0b7a6e">things</span></p>
 <p style="margin:0 0 24px;font-size:16px;line-height:1.6">{html.escape(intro)}</p>
-<a href="{html.escape(link)}" style="display:inline-block;background:#5bf5c8;color:#03140e;text-decoration:none;font-weight:600;padding:14px 22px;border-radius:12px">{action}</a>
-<p style="margin:28px 0 8px;font-size:13px;color:#98a2c0">O copiá este código de un solo uso:</p>
-<p style="margin:0 0 24px;font-family:Menlo,monospace;font-size:13px;word-break:break-all;color:#eef2ff">{html.escape(token)}</p>
-<p style="margin:0;font-size:13px;line-height:1.6;color:#646e8f">Vence en 30 minutos. Si no lo solicitaste, ignorá este correo y no compartas el código.</p>
+<a href="{html.escape(link)}" style="display:inline-block;background:#0b7a6e;color:#ffffff;text-decoration:none;font-weight:600;padding:14px 22px;border-radius:12px">{action}</a>
+<p style="margin:28px 0 8px;font-size:13px;color:#6e5f55">O copiá este código de un solo uso:</p>
+<p style="margin:0 0 24px;font-family:Menlo,monospace;font-size:13px;word-break:break-all;color:#2b1d14">{html.escape(token)}</p>
+<p style="margin:0;font-size:13px;line-height:1.6;color:#8f7f74">Vence en 30 minutos. Si no lo solicitaste, ignorá este correo y no compartas el código.</p>
 </div>
-<p style="text-align:center;margin:20px 0 0;font-size:12px;color:#646e8f">Lost Things · Cosas perdidas y encontradas · lostthings.us</p>
+<p style="text-align:center;margin:20px 0 0;font-size:12px;color:#8f7f74">Lost Things · Cosas perdidas y encontradas · lostthings.us</p>
 </div>"""
     message = EmailMessage()
     message["Subject"] = subject

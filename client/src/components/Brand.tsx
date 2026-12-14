@@ -11,8 +11,8 @@ import {
 import Svg, {
   Circle,
   Defs,
+  Ellipse,
   G,
-  Line,
   LinearGradient,
   Mask,
   Path,
@@ -26,52 +26,59 @@ import type { Category } from "../lib/types";
 
 const nativeDriver = Platform.OS !== "web";
 
-/** El objeto: un cubo isométrico con tres caras de luz. */
-function Cube({
-  cx,
-  cy,
-  edge,
-  id,
-}: {
-  cx: number;
-  cy: number;
-  edge: number;
-  id: string;
-}) {
-  const w = edge * 0.866;
-  const h = edge / 2;
-  const top = `M${cx} ${cy - edge}L${cx + w} ${cy - h}L${cx} ${cy}L${cx - w} ${cy - h}Z`;
-  const left = `M${cx - w} ${cy - h}L${cx} ${cy}L${cx} ${cy + edge}L${cx - w} ${cy + h}Z`;
-  const right = `M${cx + w} ${cy - h}L${cx} ${cy}L${cx} ${cy + edge}L${cx + w} ${cy + h}Z`;
-  return (
-    <G>
-      <Path d={left} fill={`url(#${id}-left)`} />
-      <Path d={right} fill={`url(#${id}-right)`} />
-      <Path d={top} fill={`url(#${id}-top)`} />
-    </G>
-  );
-}
+const HEART =
+  "M32 42C20 34 12 27 16 19.5C19.5 13 27.5 13.5 32 20C36.5 13.5 44.5 13 48 19.5C52 27 44 34 32 42Z";
 
-function CubeGradients({ id }: { id: string }) {
+/** Gradientes del logo. `id` evita choques cuando hay varios en la misma página. */
+function MarkGradients({ id }: { id: string }) {
   return (
     <>
-      <LinearGradient id={`${id}-top`} x1="0" y1="0" x2="1" y2="1">
-        <Stop offset="0" stopColor="#B8FFF0" />
-        <Stop offset="1" stopColor="#5BF5C8" />
+      <LinearGradient id={`${id}-heart`} x1="0" y1="0" x2="1" y2="1">
+        <Stop offset="0" stopColor="#FF8A5B" />
+        <Stop offset="1" stopColor="#F2A33A" />
       </LinearGradient>
-      <LinearGradient id={`${id}-left`} x1="0" y1="0" x2="0" y2="1">
-        <Stop offset="0" stopColor="#8B7BFF" />
-        <Stop offset="1" stopColor="#5A48F0" />
-      </LinearGradient>
-      <LinearGradient id={`${id}-right`} x1="0" y1="0" x2="0" y2="1">
-        <Stop offset="0" stopColor="#3A2BC4" />
-        <Stop offset="1" stopColor="#1C1670" />
+      <LinearGradient id={`${id}-hands`} x1="0" y1="0" x2="1" y2="0">
+        <Stop offset="0" stopColor="#12A08F" />
+        <Stop offset="1" stopColor="#0B7A6E" />
       </LinearGradient>
     </>
   );
 }
 
-/** Logo: un objeto rodeado por una órbita que vuelve a su punto de partida. */
+/** Dibujo del logo en una grilla de 64: un corazón que flota sobre dos manos abiertas. */
+function MarkShapes({ id }: { id: string }) {
+  return (
+    <G>
+      <Ellipse
+        cx={32}
+        cy={47.5}
+        rx={9}
+        ry={2.2}
+        fill="#7A4B2A"
+        fillOpacity={0.14}
+      />
+      <Path
+        d="M8.5 31.5C8.5 45.5 19 53.5 32 53.5M55.5 31.5C55.5 45.5 45 53.5 32 53.5"
+        stroke={`url(#${id}-hands)`}
+        strokeWidth={6}
+        strokeLinecap="round"
+        fill="none"
+      />
+      <Path d={HEART} fill={`url(#${id}-heart)`} />
+      <Ellipse
+        cx={23.5}
+        cy={21.5}
+        rx={4}
+        ry={2.6}
+        fill="#FFFFFF"
+        fillOpacity={0.45}
+        transform="rotate(-30 23.5 21.5)"
+      />
+    </G>
+  );
+}
+
+/** Logo: lo que se pierde vuelve a las manos de alguien. Solidario, sin cruces ni rojo. */
 export function LogoMark({ size = 40 }: { size?: number }) {
   return (
     <Svg
@@ -81,57 +88,39 @@ export function LogoMark({ size = 40 }: { size?: number }) {
       accessibilityLabel="Lost Things"
     >
       <Defs>
-        <LinearGradient id="lm-ring" x1="0" y1="0" x2="1" y2="1">
-          <Stop offset="0" stopColor="#5BF5C8" />
-          <Stop offset="1" stopColor="#8B7BFF" />
-        </LinearGradient>
-        <CubeGradients id="lm" />
+        <MarkGradients id="lm" />
       </Defs>
-      <Path
-        d="M45.5 8.6A27 27 0 1 1 11.94 13.93"
-        stroke="url(#lm-ring)"
-        strokeWidth={3.4}
-        strokeLinecap="round"
-        fill="none"
-      />
-      <Circle cx={18.5} cy={8.6} r={5.2} fill="#5BF5C8" fillOpacity={0.22} />
-      <Circle cx={18.5} cy={8.6} r={3.3} fill="#5BF5C8" />
-      <Cube cx={32} cy={33} edge={12} id="lm" />
+      <MarkShapes id="lm" />
     </Svg>
   );
 }
 
-export function Wordmark({ size = 19 }: { size?: number }) {
+export function Wordmark({ size = 20 }: { size?: number }) {
   return (
     <Text
       style={[
         f.display,
-        { fontSize: size, color: colors.ink, letterSpacing: -0.6 },
+        { fontSize: size, color: colors.ink, letterSpacing: -0.4 },
       ]}
     >
       lost
-      <Text style={[f.displayMedium, { color: colors.muted }]}> things</Text>
+      <Text style={{ color: colors.signal }}> things</Text>
     </Text>
   );
 }
 
-function mix(a: string, b: string, t: number) {
-  const pa = [1, 3, 5].map((i) => parseInt(a.slice(i, i + 2), 16));
-  const pb = [1, 3, 5].map((i) => parseInt(b.slice(i, i + 2), 16));
-  return `rgb(${pa.map((v, i) => Math.round(v + ((pb[i] ?? 0) - v) * t)).join(",")})`;
-}
-
-/** Tipografía con volumen: capas desplazadas que forman la extrusión debajo de la cara. */
-export function Text3D({
+/**
+ * Título con elevación: una capa de sombra cálida apenas desplazada y una sombra suave,
+ * para que las letras parezcan levantarse del fondo. Las capas no las lee el lector de pantalla.
+ */
+export function LiftedText({
   children,
   size,
-  depth = 7,
   face = colors.ink,
   style,
 }: {
   children: ReactNode;
   size: number;
-  depth?: number;
   face?: string;
   style?: TextStyle;
 }) {
@@ -139,50 +128,48 @@ export function Text3D({
     ...f.display,
     fontSize: size,
     lineHeight: size * 1.12,
-    letterSpacing: -size * 0.035,
+    letterSpacing: -size * 0.02,
     ...style,
   };
-  const step = Math.max(0.8, size / 40);
+  const step = Math.max(1.5, size / 22);
   return (
-    <View
-      style={{
-        position: "relative",
-        paddingRight: depth * step,
-        paddingBottom: depth * step,
-      }}
-    >
-      {Array.from({ length: depth }, (_, k) => depth - k).map((i) => (
-        <Text
-          key={i}
-          aria-hidden
-          accessibilityElementsHidden
-          importantForAccessibility="no-hide-descendants"
-          style={[
-            base,
-            {
-              position: "absolute",
-              left: i * step,
-              right: depth * step - i * step,
-              top: i * step,
-              color: mix(
-                "#7A6AFF",
-                "#0E0B2A",
-                (i - 1) / Math.max(1, depth - 1),
-              ),
-            },
-          ]}
-        >
-          {children}
-        </Text>
-      ))}
-      <Text accessibilityRole="header" style={[base, { color: face }]}>
+    <View style={{ position: "relative", paddingBottom: step * 2 }}>
+      <Text
+        aria-hidden
+        accessibilityElementsHidden
+        importantForAccessibility="no-hide-descendants"
+        style={[
+          base,
+          {
+            position: "absolute",
+            left: 0,
+            right: 0,
+            top: step * 1.6,
+            color: "#F7D2B4",
+          },
+        ]}
+      >
+        {children}
+      </Text>
+      <Text
+        accessibilityRole="header"
+        style={[
+          base,
+          {
+            color: face,
+            textShadowColor: "rgba(122,75,42,0.25)",
+            textShadowOffset: { width: 0, height: step * 2.2 },
+            textShadowRadius: step * 4,
+          },
+        ]}
+      >
         {children}
       </Text>
     </View>
   );
 }
 
-/** Fondo: dos halos de color y una retícula que se desvanece hacia abajo. */
+/** Fondo: manchas de luz cálida y una trama de puntos que se desvanece. */
 export function Backdrop() {
   return (
     <View
@@ -191,27 +178,21 @@ export function Backdrop() {
     >
       <Svg width="100%" height="100%">
         <Defs>
-          <RadialGradient id="bd-violet" cx="12%" cy="0%" r="60%">
-            <Stop offset="0" stopColor="#6B5BFF" stopOpacity="0.30" />
-            <Stop offset="1" stopColor="#6B5BFF" stopOpacity="0" />
+          <RadialGradient id="bd-peach" cx="8%" cy="0%" r="65%">
+            <Stop offset="0" stopColor="#FFB98C" stopOpacity="0.45" />
+            <Stop offset="1" stopColor="#FFB98C" stopOpacity="0" />
           </RadialGradient>
-          <RadialGradient id="bd-mint" cx="92%" cy="22%" r="45%">
-            <Stop offset="0" stopColor="#5BF5C8" stopOpacity="0.14" />
-            <Stop offset="1" stopColor="#5BF5C8" stopOpacity="0" />
+          <RadialGradient id="bd-mint" cx="95%" cy="25%" r="45%">
+            <Stop offset="0" stopColor="#7FD6C6" stopOpacity="0.35" />
+            <Stop offset="1" stopColor="#7FD6C6" stopOpacity="0" />
           </RadialGradient>
           <Pattern
-            id="bd-grid"
-            width="44"
-            height="44"
+            id="bd-dots"
+            width="28"
+            height="28"
             patternUnits="userSpaceOnUse"
           >
-            <Path
-              d="M44 0H0V44"
-              stroke="#FFFFFF"
-              strokeOpacity="0.05"
-              strokeWidth="1"
-              fill="none"
-            />
+            <Circle cx="2" cy="2" r="1.3" fill="#7A4B2A" fillOpacity="0.09" />
           </Pattern>
           <LinearGradient id="bd-fade" x1="0" y1="0" x2="0" y2="1">
             <Stop offset="0" stopColor="#FFFFFF" stopOpacity="1" />
@@ -221,14 +202,14 @@ export function Backdrop() {
             <Rect width="100%" height="100%" fill="url(#bd-fade)" />
           </Mask>
         </Defs>
+        <Rect width="100%" height="100%" fill="url(#bd-peach)" />
+        <Rect width="100%" height="100%" fill="url(#bd-mint)" />
         <Rect
           width="100%"
           height="100%"
-          fill="url(#bd-grid)"
+          fill="url(#bd-dots)"
           mask="url(#bd-mask)"
         />
-        <Rect width="100%" height="100%" fill="url(#bd-violet)" />
-        <Rect width="100%" height="100%" fill="url(#bd-mint)" />
       </Svg>
     </View>
   );
@@ -385,161 +366,130 @@ function useLoop(duration: number, enabled: boolean, easing = Easing.linear) {
   return value;
 }
 
-/** Ilustración del hero: el objeto en el centro, órbitas y tres objetos que buscan volver. */
-export function SignalOrb({ size = 320 }: { size?: number }) {
+/** Ilustración del inicio: el corazón en manos y tres objetos que vuelven hacia ellas. */
+export function SolidarityScene({ size = 320 }: { size?: number }) {
   const reduced = useReducedMotion();
-  const spin = useLoop(48000, !reduced);
-  const ping = useLoop(3600, !reduced, Easing.out(Easing.quad));
-  const float = useLoop(6000, !reduced, Easing.inOut(Easing.sin));
+  const float = useLoop(5200, !reduced, Easing.inOut(Easing.sin));
+  const bob = useLoop(7000, !reduced, Easing.inOut(Easing.sin));
   const c = size / 2;
   const nodes: { id: Category; x: number; y: number; tone: string }[] = [
-    { id: "keys", x: c + size * 0.36, y: c - size * 0.2, tone: colors.signal },
+    { id: "keys", x: c + size * 0.34, y: c - size * 0.26, tone: colors.signal },
     {
       id: "wallets",
-      x: c - size * 0.38,
-      y: c + size * 0.08,
-      tone: colors.violet,
+      x: c - size * 0.36,
+      y: c - size * 0.12,
+      tone: colors.coral,
     },
     {
       id: "electronics",
-      x: c + size * 0.16,
-      y: c + size * 0.37,
-      tone: colors.coral,
+      x: c + size * 0.36,
+      y: c + size * 0.2,
+      tone: colors.sunInk,
     },
   ];
-  const n = size * 0.13;
+  const n = size * 0.15;
+  const mark = size * 0.46;
   return (
     <View
-      accessibilityLabel="Ilustración: un objeto en el centro y otros que vuelven a su dueño"
+      accessibilityLabel="Ilustración: un corazón sostenido por dos manos y objetos que vuelven a su dueño"
       style={{ width: size, height: size }}
     >
       <Svg width={size} height={size} style={{ position: "absolute" }}>
         <Defs>
-          <RadialGradient id="orb-glow" cx="50%" cy="50%" r="50%">
-            <Stop offset="0" stopColor="#7B6BFF" stopOpacity="0.45" />
-            <Stop offset="0.55" stopColor="#5BF5C8" stopOpacity="0.06" />
-            <Stop offset="1" stopColor="#5BF5C8" stopOpacity="0" />
+          <RadialGradient id="sc-sun" cx="50%" cy="50%" r="50%">
+            <Stop offset="0" stopColor="#FFE3CC" stopOpacity="1" />
+            <Stop offset="0.7" stopColor="#FFEBDD" stopOpacity="0.9" />
+            <Stop offset="1" stopColor="#FFF8F0" stopOpacity="0" />
           </RadialGradient>
-          <LinearGradient id="orb-link" x1="0" y1="0" x2="1" y2="0">
-            <Stop offset="0" stopColor="#5BF5C8" stopOpacity="0" />
-            <Stop offset="1" stopColor="#5BF5C8" stopOpacity="0.9" />
-          </LinearGradient>
         </Defs>
-        <Circle cx={c} cy={c} r={c} fill="url(#orb-glow)" />
-        {[0.2, 0.31, 0.42].map((r, i) => (
-          <Circle
-            key={r}
-            cx={c}
-            cy={c}
-            r={size * r}
-            stroke="#FFFFFF"
-            strokeOpacity={0.14 - i * 0.035}
-            strokeWidth={1}
+        <Circle cx={c} cy={c} r={c * 0.98} fill="url(#sc-sun)" />
+        <Circle cx={c} cy={c} r={size * 0.3} fill="#FFFFFF" fillOpacity={0.7} />
+        {nodes.map((node) => (
+          <Path
+            key={node.id}
+            d={`M${node.x} ${node.y}Q${(node.x + c) / 2} ${Math.min(node.y, c) - size * 0.08} ${c} ${c + size * 0.02}`}
+            stroke={node.tone}
+            strokeOpacity={0.45}
+            strokeWidth={1.6}
+            strokeDasharray="2 6"
+            strokeLinecap="round"
             fill="none"
           />
         ))}
-        <Line
-          x1={nodes[0]!.x}
-          y1={nodes[0]!.y}
-          x2={c + size * 0.07}
-          y2={c - size * 0.04}
-          stroke={colors.signal}
-          strokeOpacity={0.7}
-          strokeWidth={1.2}
-          strokeDasharray="3 5"
-        />
+        {[
+          [0.16, 0.22],
+          [0.82, 0.62],
+          [0.22, 0.78],
+          [0.66, 0.12],
+        ].map(([x, y], i) => (
+          <Circle
+            key={i}
+            cx={size * (x ?? 0)}
+            cy={size * (y ?? 0)}
+            r={i % 2 ? 3 : 4.5}
+            fill={i % 2 ? colors.signal : colors.sun}
+            fillOpacity={0.55}
+          />
+        ))}
       </Svg>
       <Animated.View
         style={{
           position: "absolute",
-          width: size,
-          height: size,
-          transform: [
-            {
-              rotate: spin.interpolate({
-                inputRange: [0, 1],
-                outputRange: ["0deg", "360deg"],
-              }),
-            },
-          ],
-        }}
-      >
-        <Svg width={size} height={size}>
-          <Circle
-            cx={c}
-            cy={c}
-            r={size * 0.47}
-            stroke={colors.violet}
-            strokeOpacity={0.5}
-            strokeWidth={1.2}
-            strokeDasharray="1.5 9"
-            strokeLinecap="round"
-            fill="none"
-          />
-          <Circle cx={c} cy={c - size * 0.47} r={3} fill={colors.signal} />
-        </Svg>
-      </Animated.View>
-      <Animated.View
-        style={{
-          position: "absolute",
-          left: c - size * 0.2,
-          top: c - size * 0.2,
-          width: size * 0.4,
-          height: size * 0.4,
-          borderRadius: size,
-          borderWidth: 1.5,
-          borderColor: colors.signal,
-          opacity: ping.interpolate({
-            inputRange: [0, 1],
-            outputRange: [0.55, 0],
-          }),
-          transform: [
-            {
-              scale: ping.interpolate({
-                inputRange: [0, 1],
-                outputRange: [0.6, 1.9],
-              }),
-            },
-          ],
-        }}
-      />
-      <Animated.View
-        style={{
-          position: "absolute",
-          width: size,
-          height: size,
+          left: c - mark / 2,
+          top: c - mark / 2 + size * 0.02,
           transform: [
             {
               translateY: float.interpolate({
                 inputRange: [0, 0.5, 1],
-                outputRange: [0, -size * 0.02, 0],
+                outputRange: [0, -size * 0.018, 0],
+              }),
+            },
+          ],
+        }}
+      >
+        <LogoMark size={mark} />
+      </Animated.View>
+      <Animated.View
+        style={{
+          position: "absolute",
+          width: size,
+          height: size,
+          transform: [
+            {
+              translateY: bob.interpolate({
+                inputRange: [0, 0.5, 1],
+                outputRange: [0, size * 0.015, 0],
               }),
             },
           ],
         }}
       >
         <Svg width={size} height={size}>
-          <Defs>
-            <CubeGradients id="orb2" />
-          </Defs>
-          <Cube cx={c} cy={c + size * 0.01} edge={size * 0.13} id="orb2" />
           {nodes.map((node) => (
             <G key={node.id}>
+              <Rect
+                x={node.x - n / 2}
+                y={node.y - n / 2 + 4}
+                width={n}
+                height={n}
+                rx={n * 0.32}
+                fill="#7A4B2A"
+                fillOpacity={0.1}
+              />
               <Rect
                 x={node.x - n / 2}
                 y={node.y - n / 2}
                 width={n}
                 height={n}
-                rx={n * 0.3}
-                fill="#0D1224"
-                stroke={node.tone}
-                strokeOpacity={0.55}
-                strokeWidth={1.2}
+                rx={n * 0.32}
+                fill="#FFFFFF"
+                stroke={colors.line}
+                strokeWidth={1}
               />
               <G
                 transform={`translate(${node.x - n * 0.3} ${node.y - n * 0.3}) scale(${(n * 0.6) / 24})`}
               >
-                {iconPaths(node.id, node.tone, 1.8)}
+                {iconPaths(node.id, node.tone, 1.9)}
               </G>
             </G>
           ))}

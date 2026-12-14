@@ -70,7 +70,7 @@ export default function Map({
               height: 300,
               width: "100%",
             }}
-            colorScheme="DARK"
+            colorScheme="LIGHT"
             defaultCenter={{ lat: center.latitude, lng: center.longitude }}
             defaultZoom={13}
             gestureHandling="greedy"

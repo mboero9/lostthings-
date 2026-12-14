@@ -92,13 +92,13 @@ export default function Publish({
           style={{
             borderRadius: 18,
             borderWidth: 1,
-            borderColor: "rgba(139,123,255,0.45)",
-            backgroundColor: "rgba(139,123,255,0.08)",
+            borderColor: colors.sunLine,
+            backgroundColor: colors.sunSoft,
             padding: 16,
             gap: 6,
           }}
         >
-          <Eyebrow tone={colors.violet}>BORRADOR PREPARADO CON IA</Eyebrow>
+          <Eyebrow tone={colors.sunInk}>BORRADOR PREPARADO CON IA</Eyebrow>
           <Note>
             Revisá el texto antes de enviarlo. Lugar indicado: {draftPlace}.
             Ajustá el punto en el mapa: el punto exacto queda privado. Guardá

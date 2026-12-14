@@ -1,27 +1,47 @@
 import { useState, type ReactNode } from "react";
 import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 
-/** Paleta: noche profunda, superficies de vidrio y dos señales (hallado / perdido). */
+/** Paleta cálida y solidaria: crema, verde azulado (encontrado y acciones), coral (perdido) y ámbar. */
 export const colors = {
-  bg: "#05070D",
-  bg2: "#0A0F1E",
-  surface: "rgba(255,255,255,0.035)",
-  surface2: "rgba(255,255,255,0.07)",
-  line: "rgba(255,255,255,0.10)",
-  lineStrong: "rgba(255,255,255,0.20)",
-  ink: "#EEF2FF",
-  muted: "#98A2C0",
-  faint: "#646E8F",
-  signal: "#5BF5C8",
-  coral: "#FF7A5C",
-  violet: "#8B7BFF",
-  onSignal: "#03140E",
+  bg: "#FFF8F0",
+  bg2: "#FFFFFF",
+  surface: "#FFFFFF",
+  surface2: "#FFF1E4",
+  line: "#EFE1D2",
+  lineStrong: "#E0C9B3",
+  ink: "#2B1D14",
+  muted: "#6E5F55",
+  faint: "#8F7F74",
+  signal: "#0B7A6E",
+  coral: "#C9502E",
+  sun: "#F2A33A",
+  sunInk: "#9A5A12",
+  violet: "#9A5A12",
+  onSignal: "#FFFFFF",
+  signalSoft: "rgba(11,122,110,0.08)",
+  signalLine: "rgba(11,122,110,0.35)",
+  coralSoft: "rgba(201,80,46,0.07)",
+  coralLine: "rgba(201,80,46,0.35)",
+  sunSoft: "rgba(242,163,58,0.12)",
+  sunLine: "rgba(242,163,58,0.5)",
+  overlay: "rgba(43,29,20,0.45)",
   // Alias que usan las pantallas
-  green: "#5BF5C8",
-  orange: "#FF7A5C",
-  cream: "#05070D",
-  white: "rgba(255,255,255,0.035)",
+  green: "#0B7A6E",
+  orange: "#C9502E",
+  cream: "#FFF8F0",
+  white: "#FFFFFF",
 };
+
+/** Sombra cálida y suave para dar elevación a tarjetas y paneles. */
+export function lift(level: 1 | 2 | 3 = 1) {
+  return {
+    shadowColor: "#7A4B2A",
+    shadowOpacity: [0, 0.07, 0.1, 0.16][level],
+    shadowRadius: [0, 10, 18, 32][level],
+    shadowOffset: { width: 0, height: [0, 3, 8, 16][level] ?? 3 },
+    elevation: [0, 2, 4, 8][level],
+  };
+}
 
 /** Familias cargadas con expo-font. Nunca combinar con fontWeight (el navegador simula negrita). */
 export const f = {
@@ -29,9 +49,16 @@ export const f = {
   medium: { fontFamily: "Inter_500Medium" },
   semibold: { fontFamily: "Inter_600SemiBold" },
   bold: { fontFamily: "Inter_700Bold" },
-  display: { fontFamily: "Unbounded_700Bold" },
-  displayMedium: { fontFamily: "Unbounded_500Medium" },
+  display: { fontFamily: "Nunito_800ExtraBold" },
+  displayMedium: { fontFamily: "Nunito_700Bold" },
 } as const;
+
+/** Elevación suave de títulos: la letra parece levantarse apenas del papel. */
+export const titleLift = {
+  textShadowColor: "rgba(122,75,42,0.22)",
+  textShadowOffset: { width: 0, height: 3 },
+  textShadowRadius: 6,
+};
 
 export function Button({
   title,
@@ -157,13 +184,10 @@ export function Card({
     <View
       style={[
         s.card,
+        lift(solid ? 3 : 1),
         solid && {
           backgroundColor: colors.bg2,
           borderColor: colors.lineStrong,
-          shadowColor: "#000",
-          shadowOpacity: 0.6,
-          shadowRadius: 40,
-          shadowOffset: { width: 0, height: 20 },
         },
       ]}
     >
@@ -186,11 +210,12 @@ export function Heading({
         small ? f.displayMedium : f.display,
         {
           color: colors.ink,
-          fontSize: small ? 18 : 30,
-          lineHeight: small ? 26 : 38,
-          letterSpacing: small ? -0.2 : -0.8,
+          fontSize: small ? 19 : 32,
+          lineHeight: small ? 26 : 40,
+          letterSpacing: small ? -0.1 : -0.6,
           marginBottom: 6,
         },
+        !small && titleLift,
       ]}
     >
       {children}
@@ -233,7 +258,7 @@ export function Eyebrow({
           borderRadius: 3,
           backgroundColor: tone,
           shadowColor: tone,
-          shadowOpacity: 0.9,
+          shadowOpacity: 0.45,
           shadowRadius: 6,
           shadowOffset: { width: 0, height: 0 },
         }}
@@ -275,12 +300,12 @@ export function Chip({
         paddingVertical: 9,
         paddingHorizontal: 15,
         borderWidth: 1,
-        borderColor: active ? "rgba(91,245,200,0.55)" : colors.line,
+        borderColor: active ? colors.signalLine : colors.line,
         backgroundColor: active
-          ? "rgba(91,245,200,0.10)"
+          ? colors.signalSoft
           : pressed
             ? colors.surface2
-            : "transparent",
+            : colors.surface,
       })}
     >
       {icon?.(tint)}
@@ -422,9 +447,9 @@ export const s = StyleSheet.create({
   input: {
     fontFamily: "Inter_400Regular",
     color: colors.ink,
-    backgroundColor: "rgba(255,255,255,0.03)",
+    backgroundColor: colors.bg2,
     borderWidth: 1,
-    borderColor: colors.line,
+    borderColor: colors.lineStrong,
     borderRadius: 14,
     minHeight: 48,
     paddingHorizontal: 14,

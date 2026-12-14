@@ -4,12 +4,19 @@ import { Platform } from "react-native";
 // (variable EXPO_PUBLIC_GA_ID de Railway). Sin ID no se carga nada.
 const GA_ID = process.env.EXPO_PUBLIC_GA_ID ?? "";
 
-type GtagWindow = Window & { dataLayer: unknown[]; gtag: (...args: unknown[]) => void };
+type GtagWindow = Window & {
+  dataLayer: unknown[];
+  gtag: (...args: unknown[]) => void;
+};
 
 export function initAnalytics(): void {
   if (Platform.OS !== "web" || typeof document === "undefined") return;
   if (!/^G-[A-Z0-9]{4,20}$/.test(GA_ID)) return;
-  if (location.hostname !== "lostthings.us" && location.hostname !== "www.lostthings.us") return;
+  if (
+    location.hostname !== "lostthings.us" &&
+    location.hostname !== "www.lostthings.us"
+  )
+    return;
 
   const w = window as unknown as GtagWindow;
   w.dataLayer = w.dataLayer || [];

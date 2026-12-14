@@ -6,14 +6,14 @@ const config: ExpoConfig = {
   version: "0.1.0",
   orientation: "portrait",
   scheme: "lostthings",
-  userInterfaceStyle: "dark",
+  userInterfaceStyle: "light",
   icon: "./assets/icon.png",
-  backgroundColor: "#05070D",
+  backgroundColor: "#FFF8F0",
   android: {
     package: "org.lostthings.app",
     adaptiveIcon: {
       foregroundImage: "./assets/adaptive-icon.png",
-      backgroundColor: "#05070D",
+      backgroundColor: "#FFF8F0",
     },
     permissions: ["ACCESS_COARSE_LOCATION", "ACCESS_FINE_LOCATION"],
     blockedPermissions: [
@@ -29,8 +29,8 @@ const config: ExpoConfig = {
     lang: "es",
     output: "single",
     favicon: "./assets/favicon.png",
-    themeColor: "#05070D",
-    backgroundColor: "#05070D",
+    themeColor: "#FFF8F0",
+    backgroundColor: "#FFF8F0",
     description:
       "Cosas perdidas y encontradas: buscá lo que perdiste, publicá lo que encontraste y coordiná la devolución sin exponer tus datos. Red comunitaria y gratuita.",
   },
