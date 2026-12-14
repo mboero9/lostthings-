@@ -462,3 +462,49 @@ def test_rate_limit_is_committed_even_when_request_is_rejected(client, accounts,
             raise AssertionError("Debió limitar el intento")
         except HTTPException as error:
             assert error.status_code == 429 and error.headers["Retry-After"] == "60"
+
+
+def test_mail_uses_resend_https_api_when_configured(client, monkeypatch):
+    import secrets
+
+    import httpx
+
+    import app.mail as mail
+    from app.config import settings
+
+    calls = []
+
+    class Response:
+        def raise_for_status(self):
+            return None
+
+    def fake_post(url, headers, json, timeout):
+        calls.append({"url": url, "headers": headers, "json": json})
+        return Response()
+
+    def no_smtp(*args, **kwargs):
+        raise AssertionError("SMTP no debe usarse si hay clave de Resend")
+
+    monkeypatch.setattr(settings(), "resend_api_key", "re_test_key")
+    monkeypatch.setattr(mail.httpx, "post", fake_post)
+    monkeypatch.setattr(mail.smtplib, "SMTP", no_smtp)
+    email = f"resend-{secrets.token_hex(8)}@example.com"
+    payload = {
+        "email": email,
+        "password": "Registration-test-password-31",
+        "display_name": "Vecina",
+        "terms_accepted": True,
+        "adult_confirmed": True,
+    }
+    assert client.post("/auth/register", json=payload).status_code == 202
+    assert calls[0]["url"] == "https://api.resend.com/emails"
+    assert calls[0]["headers"]["Authorization"] == "Bearer re_test_key"
+    assert calls[0]["json"]["to"] == [email]
+    assert "código de un solo uso" in calls[0]["json"]["text"]
+
+    def failing_post(*args, **kwargs):
+        raise httpx.ConnectError("sin red")
+
+    monkeypatch.setattr(mail.httpx, "post", failing_post)
+    response = client.post("/auth/forgot", json={"email": email})
+    assert response.status_code == 503

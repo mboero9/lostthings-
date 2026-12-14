@@ -2,6 +2,8 @@ import secrets
 import smtplib
 from email.message import EmailMessage
 
+import httpx
+
 from .config import settings
 from .security import digest
 
@@ -27,6 +29,24 @@ def send_code(conn, user_id, address, purpose):
         "Pegalo en la pantalla de Lost Things. Vence en 30 minutos.\n"
         "Si no lo solicitaste, ignorá este correo. No compartas el código."
     )
+    if config.resend_api_key:
+        # API HTTPS de Resend: Railway no permite SMTP saliente en los planes Free, Trial y Hobby.
+        try:
+            response = httpx.post(
+                config.resend_api_url,
+                headers={"Authorization": f"Bearer {config.resend_api_key}"},
+                json={
+                    "from": config.mail_from,
+                    "to": [address],
+                    "subject": message["Subject"],
+                    "text": message.get_content(),
+                },
+                timeout=10,
+            )
+            response.raise_for_status()
+        except httpx.HTTPError as error:
+            raise ConnectionError("No se pudo enviar el correo") from error
+        return
     with smtplib.SMTP(config.smtp_host, config.smtp_port, timeout=10) as smtp:
         if config.smtp_starttls:
             smtp.starttls()

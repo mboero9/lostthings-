@@ -18,6 +18,8 @@ class Settings(BaseSettings):
     smtp_password: str = ""
     smtp_starttls: bool = False
     mail_from: str = "Lost Things <no-reply@lost.local>"
+    resend_api_key: str = ""
+    resend_api_url: str = "https://api.resend.com/emails"
     rate_limits_enabled: bool = True
     public_site_url: str = "https://lostthings.us"
     public_api_url: str = "https://api.lostthings.us"

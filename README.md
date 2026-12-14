@@ -170,7 +170,7 @@ La tarea no queda programada por entregar este código. Debe operar y monitorear
 
 ## Antes de producción
 
-- HTTPS, dominio y API accesibles; SMTP real con TLS, SPF/DKIM/DMARC y credenciales por entorno.
+- HTTPS, dominio y API accesibles; correo real con SPF/DKIM/DMARC y credenciales por entorno. Si existe `RESEND_API_KEY`, los correos salen por la API HTTPS de Resend (Railway no permite SMTP saliente en los planes Free, Trial y Hobby); si no, por SMTP.
 - Una cuenta de migración y otra de API sin superusuario, sin creación de esquema y sin UPDATE/DELETE sobre el libro de puntos. Ver `docs/runtime-permissions.sql`. El usuario del Compose es de desarrollo.
 - Respaldos cifrados, restauración probada, separación de la clave de cifrado respecto de los respaldos y plan de rotación/recuperación de claves.
 - Proxy con límite de tamaño de cuerpo y protección de abuso. Ver `docs/nginx.example.conf`. Deshabilitar logs de cuerpos, tokens y query strings con coordenadas. Configurar proxies confiables antes de utilizar una IP reenviada para límites por cliente; por defecto la API no confía en cabeceras reenviadas y puede agrupar clientes detrás de un proxy.
