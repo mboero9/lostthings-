@@ -1,6 +1,15 @@
 import { useEffect, useState } from "react";
 import { Image, Text, View } from "react-native";
-import { Button, Card, Field, Heading, Note, s } from "./components/ui";
+import {
+  Button,
+  Card,
+  Field,
+  Heading,
+  Note,
+  colors,
+  f,
+  s,
+} from "./components/ui";
 import { moderationImage, request } from "./lib/api";
 import type { Message, Post } from "./lib/types";
 import type { Runner } from "./lib/useTypes";
@@ -125,7 +134,9 @@ export default function Moderation({
       {reports.length === 0 && <Note>No hay reportes abiertos.</Note>}
       {reports.map((report) => (
         <Card key={report.id}>
-          <Text style={{ fontWeight: "700" }}>{report.reason}</Text>
+          <Text style={[f.semibold, { color: colors.ink }]}>
+            {report.reason}
+          </Text>
           <Note>{report.detail}</Note>
           <Note>Aviso: {report.post_id}</Note>
           {report.claim_id && (
@@ -149,7 +160,7 @@ export default function Moderation({
       {evidence.map((message) => (
         <Card key={message.id}>
           <Note>{message.created_at}</Note>
-          <Text>{message.body}</Text>
+          <Text style={[f.regular, { color: colors.ink }]}>{message.body}</Text>
         </Card>
       ))}
       <Heading small>Devoluciones pendientes de puntos</Heading>

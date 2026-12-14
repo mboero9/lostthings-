@@ -6,9 +6,15 @@ const config: ExpoConfig = {
   version: "0.1.0",
   orientation: "portrait",
   scheme: "lostthings",
-  userInterfaceStyle: "light",
+  userInterfaceStyle: "dark",
+  icon: "./assets/icon.png",
+  backgroundColor: "#05070D",
   android: {
     package: "org.lostthings.app",
+    adaptiveIcon: {
+      foregroundImage: "./assets/adaptive-icon.png",
+      backgroundColor: "#05070D",
+    },
     permissions: ["ACCESS_COARSE_LOCATION", "ACCESS_FINE_LOCATION"],
     blockedPermissions: [
       "android.permission.RECORD_AUDIO",
@@ -21,6 +27,10 @@ const config: ExpoConfig = {
     name: "Lost Things",
     shortName: "Lost Things",
     output: "single",
+    favicon: "./assets/favicon.png",
+    themeColor: "#05070D",
+    backgroundColor: "#05070D",
+    description: "Red comunitaria de objetos perdidos y encontrados.",
   },
   plugins: [
     "expo-secure-store",

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="ring" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5BF5C8"/><stop offset="1" stop-color="#8B7BFF"/></linearGradient>
+    <linearGradient id="top" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#B8FFF0"/><stop offset="1" stop-color="#5BF5C8"/></linearGradient>
+    <linearGradient id="left" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8B7BFF"/><stop offset="1" stop-color="#5A48F0"/></linearGradient>
+    <linearGradient id="right" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3A2BC4"/><stop offset="1" stop-color="#1C1670"/></linearGradient>
+  </defs>
+  <path d="M45.5 8.6A27 27 0 1 1 11.94 13.93" stroke="url(#ring)" stroke-width="3.4" stroke-linecap="round" fill="none"/>
+  <circle cx="18.5" cy="8.6" r="5.2" fill="#5BF5C8" fill-opacity="0.22"/><circle cx="18.5" cy="8.6" r="3.3" fill="#5BF5C8"/>
+  <path d="M21.608 27L32 33L32 45L21.608 39Z" fill="url(#left)"/>
+  <path d="M42.392 27L32 33L32 45L42.392 39Z" fill="url(#right)"/>
+  <path d="M32 21L42.392 27L32 33L21.608 27Z" fill="url(#top)"/>
+</svg>

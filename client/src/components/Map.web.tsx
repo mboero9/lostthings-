@@ -6,6 +6,7 @@ import {
   useMap,
 } from "@vis.gl/react-google-maps";
 import { Text, View } from "react-native";
+import { colors, f } from "./ui";
 import type { MapProps } from "./Map.types";
 
 function Recenter({ center }: Pick<MapProps, "center">) {
@@ -30,16 +31,24 @@ export default function Map({
       <View
         style={{
           height: 220,
-          backgroundColor: "#e8efdf",
-          borderRadius: 20,
+          backgroundColor: colors.surface,
+          borderWidth: 1,
+          borderStyle: "dashed",
+          borderColor: colors.lineStrong,
+          borderRadius: 22,
           justifyContent: "center",
           padding: 24,
         }}
       >
-        <Text style={{ fontWeight: "700", color: "#184a41", fontSize: 18 }}>
+        <Text style={[f.semibold, { color: colors.ink, fontSize: 17 }]}>
           Google Maps pendiente de configuración
         </Text>
-        <Text style={{ marginTop: 10, color: "#38574d" }}>
+        <Text
+          style={[
+            f.regular,
+            { marginTop: 10, color: colors.muted, lineHeight: 22 },
+          ]}
+        >
           Agregá la clave web restringida. Mientras tanto podés ingresar
           coordenadas y probar la búsqueda.
         </Text>
@@ -47,44 +56,61 @@ export default function Map({
     );
   return (
     <View>
-      <APIProvider apiKey={key}>
-        <GoogleMap
-          style={{
-            height: 300,
-            width: "100%",
-            borderRadius: 20,
-            overflow: "hidden",
-          }}
-          defaultCenter={{ lat: center.latitude, lng: center.longitude }}
-          defaultZoom={13}
-          gestureHandling="greedy"
-          disableDefaultUI={false}
-          onClick={(event) => {
-            if (event.detail.latLng)
-              onPick?.({
-                latitude: event.detail.latLng.lat,
-                longitude: event.detail.latLng.lng,
-              });
-          }}
+      <View
+        style={{
+          borderRadius: 22,
+          overflow: "hidden",
+          borderWidth: 1,
+          borderColor: colors.line,
+        }}
+      >
+        <APIProvider apiKey={key}>
+          <GoogleMap
+            style={{
+              height: 300,
+              width: "100%",
+            }}
+            colorScheme="DARK"
+            defaultCenter={{ lat: center.latitude, lng: center.longitude }}
+            defaultZoom={13}
+            gestureHandling="greedy"
+            disableDefaultUI={false}
+            onClick={(event) => {
+              if (event.detail.latLng)
+                onPick?.({
+                  latitude: event.detail.latLng.lat,
+                  longitude: event.detail.latLng.lng,
+                });
+            }}
+          >
+            {selected && (
+              <Marker
+                position={{ lat: selected.latitude, lng: selected.longitude }}
+                title="Tu punto privado"
+              />
+            )}
+            {posts.map((post) => (
+              <Marker
+                key={post.id}
+                position={{ lat: post.latitude, lng: post.longitude }}
+                title={`${post.title} · Zona aproximada`}
+                onClick={() => onSelectPost?.(post)}
+              />
+            ))}
+            <Recenter center={center} />
+          </GoogleMap>
+        </APIProvider>
+      </View>
+      {label && (
+        <Text
+          style={[
+            f.regular,
+            { color: colors.faint, marginTop: 10, fontSize: 13 },
+          ]}
         >
-          {selected && (
-            <Marker
-              position={{ lat: selected.latitude, lng: selected.longitude }}
-              title="Tu punto privado"
-            />
-          )}
-          {posts.map((post) => (
-            <Marker
-              key={post.id}
-              position={{ lat: post.latitude, lng: post.longitude }}
-              title={`${post.title} · Zona aproximada`}
-              onClick={() => onSelectPost?.(post)}
-            />
-          ))}
-          <Recenter center={center} />
-        </GoogleMap>
-      </APIProvider>
-      {label && <Text style={{ color: "#66756f", marginTop: 8 }}>{label}</Text>}
+          {label}
+        </Text>
+      )}
     </View>
   );
 }

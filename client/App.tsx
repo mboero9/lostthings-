@@ -2,27 +2,28 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import {
   ActivityIndicator,
   Platform,
+  Pressable,
   ScrollView,
   Text,
   View,
 } from "react-native";
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 import { StatusBar } from "expo-status-bar";
+import { useFonts } from "expo-font";
+import { Inter_400Regular } from "@expo-google-fonts/inter/400Regular";
+import { Inter_500Medium } from "@expo-google-fonts/inter/500Medium";
+import { Inter_600SemiBold } from "@expo-google-fonts/inter/600SemiBold";
+import { Inter_700Bold } from "@expo-google-fonts/inter/700Bold";
+import { Unbounded_500Medium } from "@expo-google-fonts/unbounded/500Medium";
+import { Unbounded_700Bold } from "@expo-google-fonts/unbounded/700Bold";
+import { Backdrop, LogoMark, Wordmark } from "./src/components/Brand";
 import Explore from "./src/Explore";
 import Publish from "./src/Publish";
 import Inbox from "./src/Inbox";
 import Benefits from "./src/Benefits";
 import Account from "./src/Account";
 import Moderation from "./src/Moderation";
-import {
-  Button,
-  Card,
-  Chip,
-  Heading,
-  Note,
-  colors,
-  s,
-} from "./src/components/ui";
+import { Button, Card, Heading, Note, colors, f, s } from "./src/components/ui";
 import { request, restoreToken, setUnauthorizedHandler } from "./src/lib/api";
 import type { User } from "./src/lib/types";
 import type { Runner } from "./src/lib/useTypes";
@@ -36,7 +37,46 @@ const tabs: { id: Screen; label: string }[] = [
   { id: "benefits", label: "Beneficios" },
   { id: "account", label: "Cuenta" },
 ];
+const webCss = `
+html, body, #root { background: ${colors.bg}; }
+body { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+::selection { background: rgba(91,245,200,0.28); color: #fff; }
+:focus-visible { outline: 2px solid ${colors.signal}; outline-offset: 3px; }
+input, textarea { caret-color: ${colors.signal}; }
+input:-webkit-autofill { -webkit-box-shadow: 0 0 0 40px #0c1222 inset; -webkit-text-fill-color: ${colors.ink}; }
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.12); border-radius: 10px; }
+::-webkit-scrollbar-track { background: transparent; }
+`;
+
+function useWebChrome() {
+  useEffect(() => {
+    if (Platform.OS !== "web" || typeof document === "undefined") return;
+    const style = document.createElement("style");
+    style.textContent = webCss;
+    document.head.appendChild(style);
+    let meta = document.querySelector('meta[name="theme-color"]');
+    if (!meta) {
+      meta = document.createElement("meta");
+      meta.setAttribute("name", "theme-color");
+      document.head.appendChild(meta);
+    }
+    meta.setAttribute("content", colors.bg);
+    document.title = "Lost Things · Lo perdido puede volver";
+    return () => style.remove();
+  }, []);
+}
+
 export default function App() {
+  useWebChrome();
+  const [fontsLoaded, fontError] = useFonts({
+    Inter_400Regular,
+    Inter_500Medium,
+    Inter_600SemiBold,
+    Inter_700Bold,
+    Unbounded_500Medium,
+    Unbounded_700Bold,
+  });
   const [screen, setScreen] = useState<Screen>(() =>
     Platform.OS === "web" &&
     typeof window !== "undefined" &&
@@ -88,89 +128,149 @@ export default function App() {
   const needsVerified =
     ["publish", "messages"].includes(screen) && !!user && !user.verified;
   const isMod = user?.role === "moderator" || user?.role === "admin";
+  if (!fontsLoaded && !fontError)
+    return (
+      <View
+        style={{
+          flex: 1,
+          backgroundColor: colors.bg,
+          justifyContent: "center",
+          alignItems: "center",
+        }}
+      >
+        <ActivityIndicator
+          color={colors.signal}
+          accessibilityLabel="Cargando"
+        />
+      </View>
+    );
   return (
     <SafeAreaProvider>
-      <SafeAreaView style={{ flex: 1, backgroundColor: colors.cream }}>
-        <StatusBar style="dark" />
+      <SafeAreaView style={{ flex: 1, backgroundColor: colors.bg }}>
+        <StatusBar style="light" />
         <ScrollView
           contentContainerStyle={{
             paddingHorizontal: 20,
             paddingTop: 18,
-            paddingBottom: 40,
+            paddingBottom: 48,
           }}
           keyboardShouldPersistTaps="handled"
         >
+          <Backdrop />
           <View
             style={{
               width: "100%",
-              maxWidth: 960,
+              maxWidth: 1040,
               alignSelf: "center",
-              gap: 14,
+              gap: 16,
             }}
           >
             <View
               style={[
                 s.row,
-                { justifyContent: "space-between", marginBottom: 4 },
+                {
+                  justifyContent: "space-between",
+                  paddingVertical: 6,
+                },
               ]}
             >
-              <View style={s.row}>
-                <View
-                  style={{
-                    width: 42,
-                    height: 42,
-                    borderRadius: 15,
-                    backgroundColor: colors.green,
-                    justifyContent: "center",
-                    alignItems: "center",
-                  }}
-                >
-                  <Text
-                    style={{ color: "white", fontSize: 25, fontWeight: "700" }}
-                  >
-                    ↺
-                  </Text>
-                </View>
-                <View>
-                  <Text
-                    style={{
-                      color: colors.ink,
-                      fontWeight: "900",
-                      fontSize: 23,
-                      letterSpacing: -0.8,
-                    }}
-                  >
-                    Lost Things
-                  </Text>
-                  <Text style={{ color: colors.muted, fontSize: 12 }}>
-                    Lo perdido puede volver.
-                  </Text>
-                </View>
+              <View style={[s.row, { gap: 12 }]}>
+                <LogoMark size={40} />
+                <Wordmark />
               </View>
               {user && (
-                <Text style={{ color: colors.green, fontWeight: "800" }}>
-                  {user.points} puntos
-                </Text>
+                <View
+                  style={[
+                    s.row,
+                    {
+                      gap: 6,
+                      paddingVertical: 7,
+                      paddingHorizontal: 13,
+                      borderRadius: 999,
+                      borderWidth: 1,
+                      borderColor: "rgba(91,245,200,0.35)",
+                      backgroundColor: "rgba(91,245,200,0.07)",
+                    },
+                  ]}
+                >
+                  <Text
+                    style={[f.bold, { color: colors.signal, fontSize: 14 }]}
+                  >
+                    {user.points}
+                  </Text>
+                  <Text
+                    style={[f.medium, { color: colors.muted, fontSize: 13 }]}
+                  >
+                    puntos
+                  </Text>
+                </View>
               )}
             </View>
-            <View style={s.row}>
-              {[
-                ...tabs,
-                ...(isMod
-                  ? [{ id: "moderation" as const, label: "Moderación" }]
-                  : []),
-              ].map((tab) => (
-                <Chip
-                  key={tab.id}
-                  label={tab.label}
-                  active={screen === tab.id}
-                  onPress={() => {
-                    setScreen(tab.id);
-                    setNotice(null);
-                  }}
-                />
-              ))}
-            </View>
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              style={{ flexGrow: 0, marginHorizontal: -20 }}
+              contentContainerStyle={{ paddingHorizontal: 20 }}
+            >
+              <View
+                accessibilityRole="tablist"
+                style={[
+                  s.row,
+                  {
+                    flexWrap: "nowrap",
+                    alignSelf: "flex-start",
+                    gap: 4,
+                    padding: 5,
+                    borderRadius: 999,
+                    borderWidth: 1,
+                    borderColor: colors.line,
+                    backgroundColor: "rgba(10,15,30,0.7)",
+                  },
+                ]}
+              >
+                {[
+                  ...tabs,
+                  ...(isMod
+                    ? [{ id: "moderation" as const, label: "Moderación" }]
+                    : []),
+                ].map((tab) => {
+                  const active = screen === tab.id;
+                  return (
+                    <Pressable
+                      key={tab.id}
+                      accessibilityRole="tab"
+                      accessibilityState={{ selected: active }}
+                      onPress={() => {
+                        setScreen(tab.id);
+                        setNotice(null);
+                      }}
+                      style={({ pressed }) => ({
+                        paddingVertical: 9,
+                        paddingHorizontal: 16,
+                        borderRadius: 999,
+                        backgroundColor: active
+                          ? colors.ink
+                          : pressed
+                            ? colors.surface2
+                            : "transparent",
+                      })}
+                    >
+                      <Text
+                        style={[
+                          active ? f.semibold : f.medium,
+                          {
+                            fontSize: 14,
+                            color: active ? colors.bg : colors.muted,
+                          },
+                        ]}
+                      >
+                        {tab.label}
+                      </Text>
+                    </Pressable>
+                  );
+                })}
+              </View>
+            </ScrollView>
             {busy && (
               <ActivityIndicator
                 color={colors.green}
@@ -181,89 +281,114 @@ export default function App() {
               <View
                 accessibilityRole="alert"
                 style={{
-                  padding: 15,
-                  borderRadius: 12,
-                  backgroundColor: notice.error ? "#fce8df" : "#e1efe8",
+                  padding: 16,
+                  borderRadius: 16,
+                  borderWidth: 1,
+                  borderColor: notice.error
+                    ? "rgba(255,122,92,0.45)"
+                    : "rgba(91,245,200,0.4)",
+                  backgroundColor: notice.error
+                    ? "rgba(255,122,92,0.08)"
+                    : "rgba(91,245,200,0.07)",
                 }}
               >
-                <Text style={{ color: colors.ink, lineHeight: 22 }}>
+                <Text
+                  style={[f.regular, { color: colors.ink, lineHeight: 22 }]}
+                >
                   {notice.text}
                 </Text>
                 <Text
                   onPress={() => setNotice(null)}
-                  style={{
-                    color: colors.green,
-                    marginTop: 8,
-                    fontWeight: "700",
-                  }}
+                  style={[
+                    f.semibold,
+                    {
+                      color: notice.error ? colors.coral : colors.signal,
+                      marginTop: 8,
+                    },
+                  ]}
                 >
                   Cerrar aviso
                 </Text>
               </View>
             )}
-            {needsAccount ? (
-              <Card>
-                <Heading small>Ingresá para continuar</Heading>
-                <Note>Para proteger los contactos necesitamos una cuenta.</Note>
-                <Button
-                  title="Ir a mi cuenta"
-                  onPress={() => setScreen("account")}
-                />
-              </Card>
-            ) : needsVerified ? (
-              <Card>
-                <Heading small>Falta verificar tu correo</Heading>
-                <Button
-                  title="Verificar desde Cuenta"
-                  onPress={() => setScreen("account")}
-                />
-              </Card>
-            ) : (
-              <>
-                {screen === "explore" && (
-                  <Explore
-                    user={user}
-                    run={run}
-                    busy={busy}
-                    onLogin={() => setScreen("account")}
+            <View
+              style={
+                screen === "explore"
+                  ? undefined
+                  : {
+                      width: "100%",
+                      maxWidth: 680,
+                      paddingTop: 18,
+                      gap: 14,
+                    }
+              }
+            >
+              {needsAccount ? (
+                <Card>
+                  <Heading small>Ingresá para continuar</Heading>
+                  <Note>
+                    Para proteger los contactos necesitamos una cuenta.
+                  </Note>
+                  <Button
+                    title="Ir a mi cuenta"
+                    onPress={() => setScreen("account")}
                   />
-                )}
-                {screen === "publish" && <Publish run={run} busy={busy} />}
-                {screen === "messages" && user && (
-                  <Inbox
-                    user={user}
-                    run={run}
-                    busy={busy}
-                    refreshUser={refreshUser}
+                </Card>
+              ) : needsVerified ? (
+                <Card>
+                  <Heading small>Falta verificar tu correo</Heading>
+                  <Button
+                    title="Verificar desde Cuenta"
+                    onPress={() => setScreen("account")}
                   />
-                )}
-                {screen === "benefits" && (
-                  <Benefits
-                    user={user}
-                    run={run}
-                    busy={busy}
-                    refreshUser={refreshUser}
-                  />
-                )}
-                {screen === "account" && (
-                  <Account
-                    user={user}
-                    run={run}
-                    busy={busy}
-                    refreshUser={refreshUser}
-                  />
-                )}
-                {screen === "moderation" && isMod && (
-                  <Moderation run={run} busy={busy} />
-                )}
-              </>
-            )}
+                </Card>
+              ) : (
+                <>
+                  {screen === "explore" && (
+                    <Explore
+                      user={user}
+                      run={run}
+                      busy={busy}
+                      onLogin={() => setScreen("account")}
+                    />
+                  )}
+                  {screen === "publish" && <Publish run={run} busy={busy} />}
+                  {screen === "messages" && user && (
+                    <Inbox
+                      user={user}
+                      run={run}
+                      busy={busy}
+                      refreshUser={refreshUser}
+                    />
+                  )}
+                  {screen === "benefits" && (
+                    <Benefits
+                      user={user}
+                      run={run}
+                      busy={busy}
+                      refreshUser={refreshUser}
+                    />
+                  )}
+                  {screen === "account" && (
+                    <Account
+                      user={user}
+                      run={run}
+                      busy={busy}
+                      refreshUser={refreshUser}
+                    />
+                  )}
+                  {screen === "moderation" && isMod && (
+                    <Moderation run={run} busy={busy} />
+                  )}
+                </>
+              )}
+            </View>
             <View
               style={{
                 borderTopWidth: 1,
                 borderColor: colors.line,
-                marginTop: 18,
-                paddingTop: 16,
+                marginTop: 28,
+                paddingTop: 20,
               }}
             >
               <Note>

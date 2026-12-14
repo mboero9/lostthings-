@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Text, View } from "react-native";
-import { Button, Card, Field, Heading, Note, colors } from "./components/ui";
+import { Button, Card, Field, Heading, Note, colors, f } from "./components/ui";
 import { request } from "./lib/api";
 import type { Coupon, Redemption, User } from "./lib/types";
 import type { Runner } from "./lib/useTypes";
@@ -31,7 +31,7 @@ export default function Benefits({
     <View style={{ gap: 12 }}>
       <Heading>Ayudar tiene valor.</Heading>
       <Card>
-        <Text style={{ color: colors.green, fontSize: 40, fontWeight: "800" }}>
+        <Text style={[f.display, { color: colors.signal, fontSize: 44 }]}>
           {user?.points ?? "—"}
         </Text>
         <Note>
@@ -92,7 +92,10 @@ export default function Benefits({
             {item.partner} · {item.status}
           </Note>
           <Note>{item.terms}</Note>
-          <Text selectable style={{ color: colors.ink, fontWeight: "700" }}>
+          <Text
+            selectable
+            style={[f.bold, { color: colors.ink, letterSpacing: 2 }]}
+          >
             {item.code}
           </Text>
           <Note>

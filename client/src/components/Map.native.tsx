@@ -37,7 +37,7 @@ export default function Map({
             center={post}
             radius={400}
             fillColor="rgba(22,119,101,0.12)"
-            strokeColor="#167765"
+            strokeColor="#5BF5C8"
           />
         ))}
         {posts.map((post) => (
@@ -46,7 +46,7 @@ export default function Map({
             coordinate={post}
             title={post.title}
             description="Zona aproximada"
-            pinColor={post.kind === "found" ? "#167765" : "#c55d3b"}
+            pinColor={post.kind === "found" ? "#5BF5C8" : "#FF7A5C"}
             onPress={(event) => {
               event.stopPropagation();
               onSelectPost?.(post);
@@ -54,7 +54,17 @@ export default function Map({
           />
         ))}
       </MapView>
-      {label && <Text style={{ color: "#66756f", marginTop: 8 }}>{label}</Text>}
+      {label && (
+        <Text
+          style={{
+            color: "#646E8F",
+            marginTop: 8,
+            fontFamily: "Inter_400Regular",
+          }}
+        >
+          {label}
+        </Text>
+      )}
     </View>
   );
 }

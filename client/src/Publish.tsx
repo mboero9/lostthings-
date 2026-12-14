@@ -2,7 +2,18 @@ import { useEffect, useState } from "react";
 import { Platform, Text, View } from "react-native";
 import * as ImagePicker from "expo-image-picker";
 import Map from "./components/Map";
-import { Button, Card, Chip, Field, Heading, Note, s } from "./components/ui";
+import {
+  Button,
+  Card,
+  Chip,
+  Field,
+  Heading,
+  Note,
+  colors,
+  f,
+  s,
+} from "./components/ui";
+import { CategoryIcon } from "./components/Brand";
 import { request } from "./lib/api";
 import {
   BA,
@@ -59,6 +70,7 @@ export default function Publish({ run, busy }: { run: Runner; busy: boolean }) {
           <Chip
             key={cat.id}
             label={cat.label}
+            icon={(tint) => <CategoryIcon id={cat.id} color={tint} size={16} />}
             active={category === cat.id}
             onPress={() => {
               setCategory(cat.id);
@@ -217,7 +229,7 @@ export default function Publish({ run, busy }: { run: Runner; busy: boolean }) {
       {own.length === 0 && <Note>Tus avisos aparecerán acá.</Note>}
       {own.map((post) => (
         <Card key={post.id}>
-          <Text style={{ fontWeight: "700" }}>{post.title}</Text>
+          <Text style={[f.semibold, { color: colors.ink }]}>{post.title}</Text>
           <Note>Estado: {post.status}</Note>
           <Button
             title="Eliminar este aviso"

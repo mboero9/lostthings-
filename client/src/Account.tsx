@@ -1,13 +1,13 @@
 import { useState } from "react";
-import { Pressable, Text, View } from "react-native";
+import { View } from "react-native";
 import {
   Button,
   Card,
+  Check,
   Chip,
   Field,
   Heading,
   Note,
-  colors,
   s,
 } from "./components/ui";
 import { request, setToken } from "./lib/api";
@@ -195,28 +195,14 @@ export default function Account({
       />
       {mode === "register" && (
         <>
-          <Pressable
-            accessibilityRole="checkbox"
-            accessibilityState={{ checked: terms }}
-            onPress={() => setTerms(!terms)}
-            style={{ padding: 12 }}
-          >
-            <Text style={{ color: colors.ink }}>
-              {terms ? "☑" : "☐"} Acepto las normas: sin datos sensibles,
-              fraude, acoso ni cobros por devolver documentos. Mis avisos se
-              moderan y mi correo no será público.
-            </Text>
-          </Pressable>
-          <Pressable
-            accessibilityRole="checkbox"
-            accessibilityState={{ checked: adult }}
-            onPress={() => setAdult(!adult)}
-            style={{ padding: 12 }}
-          >
-            <Text style={{ color: colors.ink }}>
-              {adult ? "☑" : "☐"} Confirmo que tengo 18 años o más.
-            </Text>
-          </Pressable>
+          <Check checked={terms} onToggle={() => setTerms(!terms)}>
+            Acepto las normas: sin datos sensibles, fraude, acoso ni cobros por
+            devolver documentos. Mis avisos se moderan y mi correo no será
+            público.
+          </Check>
+          <Check checked={adult} onToggle={() => setAdult(!adult)}>
+            Confirmo que tengo 18 años o más.
+          </Check>
           <Note>
             Este piloto requiere términos y política de privacidad definitivos
             antes de abrirse al público.

@@ -1,6 +1,15 @@
 import { useEffect, useRef, useState } from "react";
 import { Text, View } from "react-native";
-import { Button, Card, Field, Heading, Note, colors, s } from "./components/ui";
+import {
+  Button,
+  Card,
+  Field,
+  Heading,
+  Note,
+  colors,
+  f,
+  s,
+} from "./components/ui";
 import { request } from "./lib/api";
 import type { Claim, Message, User } from "./lib/types";
 import type { Runner } from "./lib/useTypes";
@@ -137,16 +146,26 @@ export default function Inbox({
             <View
               key={message.id}
               style={{
-                padding: 12,
-                borderRadius: 12,
+                padding: 14,
+                borderRadius: 16,
+                borderWidth: 1,
+                borderColor:
+                  message.sender_id === user.id
+                    ? "rgba(91,245,200,0.3)"
+                    : colors.line,
                 backgroundColor:
-                  message.sender_id === user.id ? "#e2f0e9" : "#f3f5ef",
+                  message.sender_id === user.id
+                    ? "rgba(91,245,200,0.07)"
+                    : colors.surface,
+                alignSelf:
+                  message.sender_id === user.id ? "flex-end" : "flex-start",
+                maxWidth: "88%",
               }}
             >
-              <Text style={{ fontWeight: "700", color: colors.ink }}>
+              <Text style={[f.semibold, { color: colors.ink, fontSize: 13 }]}>
                 {message.sender_id === user.id ? "Vos" : "La otra persona"}
               </Text>
-              <Text style={{ color: colors.ink, lineHeight: 22 }}>
+              <Text style={[f.regular, { color: colors.ink, lineHeight: 22 }]}>
                 {message.body}
               </Text>
               <Note>
