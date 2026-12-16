@@ -11,7 +11,6 @@ import {
 import Svg, {
   Circle,
   Defs,
-  Ellipse,
   G,
   LinearGradient,
   Mask,
@@ -26,59 +25,52 @@ import type { Category } from "../lib/types";
 
 const nativeDriver = Platform.OS !== "web";
 
-const HEART =
-  "M32 42C20 34 12 27 16 19.5C19.5 13 27.5 13.5 32 20C36.5 13.5 44.5 13 48 19.5C52 27 44 34 32 42Z";
-
-/** Gradientes del logo. `id` evita choques cuando hay varios en la misma página. */
-function MarkGradients({ id }: { id: string }) {
-  return (
-    <>
-      <LinearGradient id={`${id}-heart`} x1="0" y1="0" x2="1" y2="1">
-        <Stop offset="0" stopColor="#FF8A5B" />
-        <Stop offset="1" stopColor="#F2A33A" />
-      </LinearGradient>
-      <LinearGradient id={`${id}-hands`} x1="0" y1="0" x2="1" y2="0">
-        <Stop offset="0" stopColor="#12A08F" />
-        <Stop offset="1" stopColor="#0B7A6E" />
-      </LinearGradient>
-    </>
-  );
-}
-
-/** Dibujo del logo en una grilla de 64: un corazón que flota sobre dos manos abiertas. */
-function MarkShapes({ id }: { id: string }) {
+/** Dibujo del logo en una grilla de 64: dos flechas que se pasan un objeto (ida y vuelta). */
+function MarkShapes() {
   return (
     <G>
-      <Ellipse
-        cx={32}
-        cy={47.5}
-        rx={9}
-        ry={2.2}
-        fill="#7A4B2A"
-        fillOpacity={0.14}
-      />
       <Path
-        d="M8.5 31.5C8.5 45.5 19 53.5 32 53.5M55.5 31.5C55.5 45.5 45 53.5 32 53.5"
-        stroke={`url(#${id}-hands)`}
+        d="M13.21 25.16A20 20 0 0 1 47.3 19.1"
+        stroke="#0B7A6E"
         strokeWidth={6}
         strokeLinecap="round"
         fill="none"
       />
-      <Path d={HEART} fill={`url(#${id}-heart)`} />
-      <Ellipse
-        cx={23.5}
-        cy={21.5}
-        rx={4}
-        ry={2.6}
-        fill="#FFFFFF"
-        fillOpacity={0.45}
-        transform="rotate(-30 23.5 21.5)"
+      <Path
+        d="M53.6 24.6L43.4 22.9L51.3 15.4Z"
+        fill="#0B7A6E"
+        stroke="#0B7A6E"
+        strokeWidth={1.5}
+        strokeLinejoin="round"
+      />
+      <Path
+        d="M50.79 38.84A20 20 0 0 1 16.7 44.9"
+        stroke="#C9502E"
+        strokeWidth={6}
+        strokeLinecap="round"
+        fill="none"
+      />
+      <Path
+        d="M10.4 39.4L20.6 41.1L12.7 48.6Z"
+        fill="#C9502E"
+        stroke="#C9502E"
+        strokeWidth={1.5}
+        strokeLinejoin="round"
+      />
+      <Rect
+        x={26}
+        y={26}
+        width={12}
+        height={12}
+        rx={2.5}
+        fill="#2B1D14"
+        transform="rotate(45 32 32)"
       />
     </G>
   );
 }
 
-/** Logo: lo que se pierde vuelve a las manos de alguien. Solidario, sin cruces ni rojo. */
+/** Logo «ida y vuelta»: el objeto pasa de una mano a otra y vuelve a su dueño. */
 export function LogoMark({ size = 40 }: { size?: number }) {
   return (
     <Svg
@@ -87,10 +79,7 @@ export function LogoMark({ size = 40 }: { size?: number }) {
       viewBox="0 0 64 64"
       accessibilityLabel="Lost Things"
     >
-      <Defs>
-        <MarkGradients id="lm" />
-      </Defs>
-      <MarkShapes id="lm" />
+      <MarkShapes />
     </Svg>
   );
 }
@@ -366,7 +355,7 @@ function useLoop(duration: number, enabled: boolean, easing = Easing.linear) {
   return value;
 }
 
-/** Ilustración del inicio: el corazón en manos y tres objetos que vuelven hacia ellas. */
+/** Ilustración del inicio: el logo en el centro y tres objetos que vuelven hacia él. */
 export function SolidarityScene({ size = 320 }: { size?: number }) {
   const reduced = useReducedMotion();
   const float = useLoop(5200, !reduced, Easing.inOut(Easing.sin));
@@ -391,7 +380,7 @@ export function SolidarityScene({ size = 320 }: { size?: number }) {
   const mark = size * 0.46;
   return (
     <View
-      accessibilityLabel="Ilustración: un corazón sostenido por dos manos y objetos que vuelven a su dueño"
+      accessibilityLabel="Ilustración: objetos que vuelven a su dueño"
       style={{ width: size, height: size }}
     >
       <Svg width={size} height={size} style={{ position: "absolute" }}>
@@ -404,18 +393,26 @@ export function SolidarityScene({ size = 320 }: { size?: number }) {
         </Defs>
         <Circle cx={c} cy={c} r={c * 0.98} fill="url(#sc-sun)" />
         <Circle cx={c} cy={c} r={size * 0.3} fill="#FFFFFF" fillOpacity={0.7} />
-        {nodes.map((node) => (
-          <Path
-            key={node.id}
-            d={`M${node.x} ${node.y}Q${(node.x + c) / 2} ${Math.min(node.y, c) - size * 0.08} ${c} ${c + size * 0.02}`}
-            stroke={node.tone}
-            strokeOpacity={0.45}
-            strokeWidth={1.6}
-            strokeDasharray="2 6"
-            strokeLinecap="round"
-            fill="none"
-          />
-        ))}
+        {nodes.map((node) => {
+          // La línea termina en el borde del círculo blanco, sin cruzar el logo.
+          const dx = node.x - c,
+            dy = node.y - c,
+            k = (size * 0.3) / Math.hypot(dx, dy);
+          const ex = c + dx * k,
+            ey = c + dy * k;
+          return (
+            <Path
+              key={node.id}
+              d={`M${node.x} ${node.y}Q${(node.x + ex) / 2 + dy * 0.12} ${(node.y + ey) / 2 - dx * 0.12} ${ex} ${ey}`}
+              stroke={node.tone}
+              strokeOpacity={0.45}
+              strokeWidth={1.6}
+              strokeDasharray="2 6"
+              strokeLinecap="round"
+              fill="none"
+            />
+          );
+        })}
         {[
           [0.16, 0.22],
           [0.82, 0.62],
